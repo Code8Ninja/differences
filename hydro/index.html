@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pip — Your Friendly Space Explorer Companion</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+    :root {
+      --suit-primary: #38bdf8;
+      --suit-secondary: #0284c7;
+      --suit-highlight: #bae6fd;
+      --suit-accent: #fb7185;
+      --suit-glow: rgba(56, 189, 248, 0.35);
+      --sky-top: #e0f2fe;
+      --sky-mid: #f0f9ff;
+      --sky-bottom: #fef3c7;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--text-main);
+      overflow-x: hidden;
+      background-color: #f0f9ff;
+      transition: background-color 0.6s ease, color 0.5s ease;
+    }
+
+    body.night-mode {
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      background-color: #0b1026;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Smooth transitions for character suit color changes */
+    .suit-primary { fill: var(--suit-primary); transition: fill 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .suit-secondary { fill: var(--suit-secondary); transition: fill 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .suit-highlight { fill: var(--suit-highlight); transition: fill 0.45s ease; }
+    .suit-accent { fill: var(--suit-accent); transition: fill 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .suit-stroke { stroke: var(--suit-secondary); transition: stroke 0.45s ease; }
+
+    /* ================= IDLE & INTERACTION ANIMATIONS ================= */
+
+    /* Continuous gentle floating/breathing */
+    @keyframes floatBob {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-14px) rotate(1.4deg);
+      }
+    }
+
+    /* Shadow breathing synced with floatBob */
+    @keyframes shadowPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.24;
+      }
+      50% {
+        transform: scale(0.84);
+        opacity: 0.14;
+      }
+    }
+
+    /* Friendly continuous idle wave on left arm */
+    @keyframes idleWave {
+      0%, 55%, 100% {
+        transform: rotate(0deg);
+      }
+      65% {
+        transform: rotate(-28deg);
+      }
+      73% {
+        transform: rotate(-10deg);
+      }
+      81% {
+        transform: rotate(-30deg);
+      }
+      89% {
+        transform: rotate(-12deg);
+      }
+    }
+
+    /* Excited fast wave on Say Hello */
+    @keyframes excitedWave {
+      0%, 100% { transform: rotate(-20deg); }
+      25% { transform: rotate(-58deg); }
+      50% { transform: rotate(-15deg); }
+      75% { transform: rotate(-55deg); }
+    }
+
+    /* Gentle right arm swing */
+    @keyframes rightArmIdle {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(7deg); }
+    }
+
+    /* Antenna spring wobble */
+    @keyframes antennaBob {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    /* Antenna glowing beacon */
+    @keyframes beaconPulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    /* Natural blinking eyelids */
+    @keyframes eyeBlink {
+      0%, 44%, 48%, 92%, 96%, 100% {
+        transform: scaleY(0);
+      }
+      46%, 94% {
+        transform: scaleY(1);
+      }
+    }
+
+    /* Jetpack flame flicker */
+    @keyframes flameFlicker {
+      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.9; }
+      50% { transform: scaleY(1.25) scaleX(0.88); opacity: 1; }
+    }
+
+    /* Thruster puff drift */
+    @keyframes puffDrift {
+      0% { transform: translateY(0) scale(0.6); opacity: 0.65; }
+      100% { transform: translateY(26px) scale(1.45); opacity: 0; }
+    }
+
+    /* Click Jump & Joyful Bounce */
+    @keyframes pipJump {
+      0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+      15% { transform: translateY(10px) scale(1.1, 0.88) rotate(-4deg); }
+      45% { transform: translateY(-56px) scale(0.94, 1.08) rotate(8deg); }
+      65% { transform: translateY(-48px) scale(1.02, 0.98) rotate(-6deg); }
+      82% { transform: translateY(6px) scale(1.07, 0.92) rotate(2deg); }
+      100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+    }
+
+    /* Background cloud slow drift */
+    @keyframes cloudDriftSlow {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(28px); }
+    }
+
+    @keyframes cloudDriftReverse {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-24px); }
+    }
+
+    /* Star twinkle */
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.15) rotate(12deg); }
+    }
+
+    /* Confetti burst */
+    @keyframes particlePop {
+      0% {
+        transform: translate(0, 0) scale(0.3) rotate(0deg);
+        opacity: 1;
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(1.15) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    .pip-float {
+      animation: floatBob 4.2s ease-in-out infinite;
+      transform-origin: center center;
+    }
+
+    .pip-shadow {
+      animation: shadowPulse 4.2s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center center;
+    }
+
+    .pip-left-arm {
+      transform-box: view-box;
+      transform-origin: 116px 238px;
+      animation: idleWave 5.5s ease-in-out infinite;
+    }
+
+    .pip-left-arm.is-waving {
+      animation: excitedWave 0.65s ease-in-out 3;
+    }
+
+    .pip-right-arm {
+      transform-box: view-box;
+      transform-origin: 264px 238px;
+      animation: rightArmIdle 4.2s ease-in-out infinite;
+    }
+
+    .pip-antenna {
+      transform-box: fill-box;
+      transform-origin: 50% 95%;
+      animation: antennaBob 3.4s ease-in-out infinite;
+    }
+
+    .pip-beacon-glow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: beaconPulse 2.2s ease-in-out infinite;
+    }
+
+    .pip-eyelid {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: eyeBlink 4.8s ease-in-out infinite;
+    }
+
+    .pip-flame {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: flameFlicker 0.28s ease-in-out infinite;
+    }
+
+    .pip-puff-1 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: puffDrift 1.4s ease-out infinite;
+    }
+
+    .pip-puff-2 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: puffDrift 1.4s ease-out 0.7s infinite;
+    }
+
+    .pip-jump-trigger {
+      transform-origin: center bottom;
+      animation: pipJump 0.85s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+
+    .cloud-a { animation: cloudDriftSlow 14s ease-in-out infinite; }
+    .cloud-b { animation: cloudDriftReverse 18s ease-in-out infinite; }
+    .star-twinkle-1 { transform-box: fill-box; transform-origin: center; animation: starTwinkle 3.2s ease-in-out infinite; }
+    .star-twinkle-2 { transform-box: fill-box; transform-origin: center; animation: starTwinkle 4.4s ease-in-out 1.1s infinite; }
+    .star-twinkle-3 { transform-box: fill-box; transform-origin: center; animation: starTwinkle 2.8s ease-in-out 0.6s infinite; }
+
+    /* Speech bubble spring pop */
+    .speech-bubble {
+      opacity: 0;
+      transform: translateY(12px) scale(0.82);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .speech-bubble.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Interactive character cursor */
+    #pip-character-btn {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #pip-character-btn:focus-visible {
+      outline: 3px solid #38bdf8;
+      outline-offset: 8px;
+      border-radius: 9999px;
+    }
+
+    .sparkle-particle {
+      position: absolute;
+      pointer-events: none;
+      animation: particlePop 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-sky-300 selection:text-slate-900">
+
+  <!-- ================= LAYERED SVG SCENERY BACKDROP ================= -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+    <svg id="scenery-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+      <defs>
+        <!-- Day Sky Gradient -->
+        <linearGradient id="daySkyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#bae6fd" />
+          <stop offset="48%" stop-color="#e0f2fe" />
+          <stop offset="100%" stop-color="#fef3c7" />
+        </linearGradient>
+
+        <!-- Night Sky Gradient -->
+        <linearGradient id="nightSkyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#090d24" />
+          <stop offset="55%" stop-color="#171f4a" />
+          <stop offset="100%" stop-color="#2e265c" />
+        </linearGradient>
+
+        <!-- Sun / Moon Orb -->
+        <radialGradient id="planetGlow" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#fde68a" />
+          <stop offset="60%" stop-color="#fb923c" />
+          <stop offset="100%" stop-color="#f43f5e" />
+        </radialGradient>
+
+        <linearGradient id="hillBackGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a7f3d0" />
+          <stop offset="100%" stop-color="#6ee7b7" />
+        </linearGradient>
+
+        <linearGradient id="hillFrontGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6ee7b7" />
+          <stop offset="100%" stop-color="#34d399" />
+        </linearGradient>
+
+        <linearGradient id="hillNightBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e295b" />
+          <stop offset="100%" stop-color="#141b3d" />
+        </linearGradient>
+
+        <linearGradient id="hillNightFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#25336e" />
+          <stop offset="100%" stop-color="#111736" />
+        </linearGradient>
+      </defs>
+
+      <!-- Sky Layers -->
+      <rect width="1440" height="900" fill="url(#daySkyGrad)" />
+      <rect id="night-sky-overlay" width="1440" height="900" fill="url(#nightSkyGrad)" class="opacity-0 transition-opacity duration-700" />
+
+      <!-- Twinkling Stars (subtle in day, bright in night) -->
+      <g id="stars-layer" class="opacity-35 transition-opacity duration-700">
+        <!-- 4-point sparkles -->
+        <path class="star-twinkle-1" d="M180 120 L185 135 L200 140 L185 145 L180 160 L175 145 L160 140 L175 135 Z" fill="#fef08a" />
+        <path class="star-twinkle-2" d="M460 80 L463 90 L473 93 L463 96 L460 106 L457 96 L447 93 L457 90 Z" fill="#ffffff" />
+        <path class="star-twinkle-3" d="M890 110 L895 123 L908 128 L895 133 L890 146 L885 133 L872 128 L885 123 Z" fill="#fde047" />
+        <path class="star-twinkle-1" d="M1260 175 L1264 186 L1275 190 L1264 194 L1260 205 L1256 194 L1245 190 L1256 186 Z" fill="#ffffff" />
+        <path class="star-twinkle-2" d="M670 185 L673 193 L681 196 L673 199 L670 207 L667 199 L659 196 L667 193 Z" fill="#bae6fd" />
+        <circle class="star-twinkle-3" cx="310" cy="210" r="3.5" fill="#ffffff" />
+        <circle class="star-twinkle-1" cx="1040" cy="70" r="4" fill="#fef08a" />
+        <circle class="star-twinkle-2" cx="1350" cy="95" r="3" fill="#ffffff" />
+        <circle class="star-twinkle-3" cx="110" cy="290" r="3" fill="#fde68a" />
+        <circle class="star-twinkle-1" cx="760" cy="60" r="3.5" fill="#ffffff" />
+      </g>
+
+      <!-- Parallax Distant Ringed Planet -->
+      <g id="parallax-planet" transform="translate(1150, 155)">
+        <circle cx="0" cy="0" r="56" fill="url(#planetGlow)" opacity="0.92" />
+        <ellipse cx="-14" cy="-16" rx="18" ry="10" fill="#ffffff" opacity="0.22" transform="rotate(-25 -14 -16)" />
+        <ellipse cx="0" cy="4" rx="92" ry="20" fill="none" stroke="#fde68a" stroke-width="7" stroke-linecap="round" opacity="0.7" transform="rotate(-16)" />
+        <path d="M -55 -6 A 56 56 0 0 1 55 -6" fill="url(#planetGlow)" opacity="0.95" />
+      </g>
+
+      <!-- Fluffy Layered SVG Clouds -->
+      <g id="parallax-clouds" class="transition-opacity duration-700">
+        <g class="cloud-a" opacity="0.88">
+          <path d="M120 230 Q120 198 152 198 Q166 168 202 170 Q238 168 252 196 Q284 196 286 226 Q286 250 258 250 L146 250 Q120 250 120 230 Z" fill="#ffffff" />
+          <path d="M142 242 L262 242" stroke="#e0f2fe" stroke-width="6" stroke-linecap="round" />
+        </g>
+
+        <g class="cloud-b" opacity="0.82">
+          <path d="M640 165 Q640 140 666 140 Q678 115 708 117 Q734 116 746 138 Q772 138 774 162 Q774 182 750 182 L662 182 Q640 182 640 165 Z" fill="#ffffff" />
+        </g>
+
+        <g class="cloud-a" opacity="0.75">
+          <path d="M1010 320 Q1010 294 1038 294 Q1050 266 1084 268 Q1114 266 1126 292 Q1156 292 1158 318 Q1158 340 1132 340 L1034 340 Q1010 340 1010 320 Z" fill="#ffffff" />
+        </g>
+      </g>
+
+      <!-- Stylized Rolling Hills -->
+      <g id="parallax-hills">
+        <path id="hill-back" d="M-40 760 Q280 640 620 735 T1480 695 L1480 920 L-40 920 Z" fill="url(#hillBackGrad)" class="transition-all duration-700" />
+        <path id="hill-front" d="M-40 815 Q380 735 790 795 T1480 770 L1480 920 L-40 920 Z" fill="url(#hillFrontGrad)" class="transition-all duration-700" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- ================= HEADER / NAVBAR ================= -->
+  <header class="w-full max-w-6xl mx-auto px-6 pt-5 pb-2 flex items-center justify-between relative z-20">
+    <a href="#" class="flex items-center gap-2.5 group">
+      <!-- Mini Brand SVG -->
+      <span class="w-10 h-10 rounded-2xl bg-white/80 dark:bg-slate-800/80 backdrop-blur-md shadow-sm border border-white/60 flex items-center justify-center group-hover:scale-105 transition-transform">
+        <svg viewBox="0 0 36 36" class="w-6 h-6">
+          <circle cx="18" cy="19" r="11" class="suit-primary" />
+          <rect x="10" y="13" width="16" height="10" rx="5" fill="#0f172a" />
+          <circle cx="14.5" cy="18" r="1.8" fill="#38bdf8" />
+          <circle cx="21.5" cy="18" r="1.8" fill="#38bdf8" />
+          <line x1="18" y1="8" x2="18" y2="4" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" />
+          <circle cx="18" cy="3.5" r="2.2" fill="#fbbf24" />
+        </svg>
+      </span>
+      <span class="font-display font-bold text-xl tracking-tight">pip<span class="text-sky-500">.bot</span></span>
+    </a>
+
+    <div class="flex items-center gap-2.5">
+      <!-- Color Palette Cycle Button -->
+      <button id="nav-color-btn" type="button" title="Change Pip's Suit Color"
+        class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white/75 backdrop-blur-md border border-white/70 text-slate-700 shadow-sm hover:bg-white hover:scale-105 active:scale-95 transition-all flex items-center gap-2 cursor-pointer">
+        <span id="color-swatch-dot" class="w-3.5 h-3.5 rounded-full bg-sky-400 ring-2 ring-white shadow-inner"></span>
+        <span class="hidden sm:inline">Suit Color</span>
+      </button>
+
+      <!-- Day / Starlight Mode Toggle -->
+      <button id="theme-toggle-btn" type="button"
+        class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white/75 backdrop-blur-md border border-white/70 text-slate-700 shadow-sm hover:bg-white hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer">
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" class="w-4 h-4 text-amber-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+        <span id="theme-label">Starlight</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= HERO SECTION ================= -->
+  <main class="max-w-6xl mx-auto px-6 pt-4 pb-16 relative z-10">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center min-h-[76vh]">
+
+      <!-- Left Column: Copy & CTA -->
+      <div class="lg:col-span-6 text-center lg:text-left space-y-6 order-2 lg:order-1">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/75 backdrop-blur-md border border-white/80 shadow-sm text-xs font-semibold text-sky-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>Live Interactive SVG Companion</span>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight">
+          Meet <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 via-teal-400 to-indigo-500">Pip</span>, Your Curious Little Space Bot.
+        </h1>
+
+        <p class="text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed opacity-85">
+          Hand-crafted in pure layered vector art. Move your cursor to watch Pip follow along, press <strong>Say Hello</strong> for a friendly chat, or tap Pip for a cosmic leap!
+        </p>
+
+        <!-- Primary Interactive Buttons -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-1">
+          <button id="say-hello-btn" type="button"
+            class="group relative inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl font-display font-semibold text-lg text-white bg-gradient-to-r from-sky-500 to-indigo-500 shadow-lg shadow-sky-500/30 hover:shadow-xl hover:shadow-sky-500/40 hover:-translate-y-0.5 active:translate-y-0.5 transition-all cursor-pointer">
+            <!-- Custom mini speech-wave SVG icon -->
+            <svg viewBox="0 0 24 24" class="w-5 h-5 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+              <path d="M8 12h.01M12 12h.01M16 12h.01" />
+            </svg>
+            <span>Say Hello</span>
+          </button>
+
+          <button id="trick-jump-btn" type="button"
+            class="inline-flex items-center gap-2 px-5 py-4 rounded-2xl font-semibold text-sm sm:text-base bg-white/80 backdrop-blur-md text-slate-800 border border-white shadow-sm hover:bg-white hover:-translate-y-0.5 active:translate-y-0.5 transition-all cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+            </svg>
+            <span>Jump &amp; Shift</span>
+          </button>
+        </div>
+
+        <!-- Subtle interaction hint -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs font-medium opacity-70 pt-2">
+          <span class="flex items-center gap-1.5">
+            <svg viewBox="0 0 20 20" class="w-4 h-4" fill="currentColor"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
+            Cursor-tracking eyes
+          </span>
+          <span>•</span>
+          <span>Click Pip directly to bounce</span>
+          <span>•</span>
+          <span>Suit: <strong id="suit-name-badge">Nebula Sky</strong></span>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive Character Stage -->
+      <div class="lg:col-span-6 relative flex flex-col items-center justify-center order-1 lg:order-2 pt-8 lg:pt-0">
+        <!-- Particle Burst Container -->
+        <div id="particle-stage" class="relative w-full max-w-[440px] aspect-square flex items-center justify-center">
+
+          <!-- Interactive Speech Bubble -->
+          <div id="speech-bubble" role="status" aria-live="polite"
+            class="speech-bubble absolute -top-2 sm:top-2 right-2 sm:right-4 z-30 max-w-[235px] bg-white text-slate-800 px-5 py-3.5 rounded-3xl rounded-bl-md shadow-xl shadow-slate-900/10 border-2 border-sky-100">
+            <p id="speech-text" class="font-display font-semibold text-sm sm:text-base leading-snug text-slate-800">
+              Beep-boop! Nice to meet you, Earth friend!
+            </p>
+            <span class="block text-[11px] font-semibold text-sky-500 mt-1" id="speech-mood">Status: Thrilled!</span>
+          </div>
+
+          <!-- Soft Ambient Halo behind Pip -->
+          <div class="absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full bg-white/40 blur-3xl -z-10 pointer-events-none"></div>
+
+          <!-- Clickable Character Wrapper -->
+          <button id="pip-character-btn" type="button" aria-label="Pip the Space Explorer Robot - Click to make Pip jump and change color"
+            class="w-full h-full flex items-center justify-center focus:outline-none">
+
+            <!-- ================= CUSTOM INLINE SVG CHARACTER: PIP ================= -->
+            <svg id="pip-svg" viewBox="0 0 380 410" class="w-full h-full max-w-[390px] overflow-visible select-none">
+              <defs>
+                <!-- Visor Screen Gradient -->
+                <linearGradient id="visorGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1e293b" />
+                  <stop offset="100%" stop-color="#090d1a" />
+                </linearGradient>
+
+                <!-- Visor Glossy Reflection -->
+                <linearGradient id="visorGloss" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35" />
+                  <stop offset="45%" stop-color="#ffffff" stop-opacity="0.06" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+
+                <!-- Thruster Flame Gradient -->
+                <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fef08a" />
+                  <stop offset="45%" stop-color="#fb923c" />
+                  <stop offset="100%" stop-color="#f43f5e" stop-opacity="0" />
+                </linearGradient>
+
+                <!-- Chest Core Glow -->
+                <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="55%" stop-color="#fef08a" />
+                  <stop offset="100%" stop-color="#f59e0b" />
+                </radialGradient>
+              </defs>
+
+              <!-- Ground Floating Shadow -->
+              <ellipse cx="190" cy="378" rx="74" ry="15" fill="#0f172a" class="pip-shadow" />
+
+              <!-- Outer Jump Animation Group -->
+              <g id="pip-jump-group">
+                <!-- Continuous Floating/Bobbing Group -->
+                <g class="pip-float">
+
+                  <!-- Jetpack Thruster Exhaust & Smoke Puffs -->
+                  <g transform="translate(190, 316)">
+                    <circle cx="-10" cy="18" r="7" fill="#ffffff" class="pip-puff-1" />
+                    <circle cx="12" cy="22" r="6" fill="#ffffff" class="pip-puff-2" />
+                    <path d="M-16 0 Q0 42 16 0 Z" fill="url(#flameGrad)" class="pip-flame" />
+                    <path d="M-8 0 Q0 24 8 0 Z" fill="#fef9c3" class="pip-flame" />
+                  </g>
+
+                  <!-- Backpack / Jetpack Behind Torso -->
+                  <rect x="122" y="218" width="136" height="84" rx="28" class="suit-secondary" />
+                  <rect x="166" y="294" width="48" height="22" rx="8" fill="#334155" />
+
+                  <!-- LEFT ARM (Waving Arm) -->
+                  <g id="pip-left-arm" class="pip-left-arm">
+                    <!-- Shoulder Joint -->
+                    <circle cx="116" cy="238" r="16" fill="#e2e8f0" />
+                    <!-- Rounded Arm Capsule -->
+                    <path d="M112 238 C86 230, 72 200, 76 174" fill="none" stroke-width="26" stroke-linecap="round" class="suit-stroke" />
+                    <path d="M112 238 C86 230, 72 200, 76 174" fill="none" stroke-width="18" stroke-linecap="round" stroke="#ffffff" opacity="0.25" />
+                    <!-- Cute Paw/Mitten Hand -->
+                    <circle cx="75" cy="170" r="17" class="suit-accent" />
+                    <circle cx="71" cy="166" r="5" fill="#ffffff" opacity="0.4" />
+                  </g>
+
+                  <!-- RIGHT ARM -->
+                  <g class="pip-right-arm">
+                    <circle cx="264" cy="238" r="16" fill="#e2e8f0" />
+                    <path d="M268 238 C294 252, 304 276, 294 294" fill="none" stroke-width="26" stroke-linecap="round" class="suit-stroke" />
+                    <path d="M268 238 C294 252, 304 276, 294 294" fill="none" stroke-width="18" stroke-linecap="round" stroke="#ffffff" opacity="0.25" />
+                    <circle cx="292" cy="296" r="17" class="suit-accent" />
+                    <circle cx="288" cy="292" r="5" fill="#ffffff" opacity="0.4" />
+                  </g>
+
+                  <!-- LEGS & BOOTS -->
+                  <g>
+                    <!-- Left Leg -->
+                    <rect x="148" y="295" width="28" height="36" rx="12" class="suit-secondary" />
+                    <path d="M134 328 C134 316, 178 316, 178 328 L178 342 C178 348, 170 350, 162 350 L144 350 C137 350, 134 345, 134 340 Z" class="suit-accent" />
+                    <ellipse cx="152" cy="330" rx="10" ry="3.5" fill="#ffffff" opacity="0.35" />
+
+                    <!-- Right Leg -->
+                    <rect x="204" y="295" width="28" height="36" rx="12" class="suit-secondary" />
+                    <path d="M202 328 C202 316, 246 316, 246 328 L246 340 C246 345, 243 350, 236 350 L218 350 C210 350, 202 348, 202 342 Z" class="suit-accent" />
+                    <ellipse cx="220" cy="330" rx="10" ry="3.5" fill="#ffffff" opacity="0.35" />
+                  </g>
+
+                  <!-- CHUBBY ROUNDED TORSO -->
+                  <g>
+                    <rect x="128" y="206" width="124" height="106" rx="46" class="suit-primary" />
+                    <!-- Belly Highlight -->
+                    <path d="M148 220 C168 212, 212 212, 232 220" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.4" />
+                    <!-- White Space Suit Chest Plate -->
+                    <rect x="148" y="228" width="84" height="58" rx="26" fill="#f8fafc" />
+                    <!-- Glowing Heart/Star Energy Gauge -->
+                    <circle cx="190" cy="257" r="17" fill="#e2e8f0" />
+                    <circle cx="190" cy="257" r="12" fill="url(#coreGlow)" />
+                    <!-- Tiny Status Dots -->
+                    <circle cx="163" cy="257" r="3.5" class="suit-accent" />
+                    <circle cx="217" cy="257" r="3.5" fill="#34d399" />
+                    <!-- Suit Belt Trim -->
+                    <rect x="134" y="286" width="112" height="10" rx="5" class="suit-secondary" opacity="0.65" />
+                  </g>
+
+                  <!-- NECK COLLAR -->
+                  <rect x="148" y="194" width="84" height="20" rx="10" fill="#f1f5f9" />
+                  <rect x="158" y="198" width="64" height="8" rx="4" class="suit-accent" />
+
+                  <!-- ANTENNA (Top of Head) -->
+                  <g class="pip-antenna">
+                    <path d="M190 74 Q186 52 195 36" fill="none" stroke="#64748b" stroke-width="6" stroke-linecap="round" />
+                    <circle cx="196" cy="32" r="15" fill="#fde047" opacity="0.35" class="pip-beacon-glow" />
+                    <circle cx="196" cy="32" r="9.5" fill="#fbbf24" stroke="#ffffff" stroke-width="2.5" />
+                    <circle cx="193" cy="29" r="2.8" fill="#ffffff" opacity="0.8" />
+                  </g>
+
+                  <!-- SIDE EARPHONES / COMMS PODS -->
+                  <g>
+                    <rect x="85" y="118" width="22" height="48" rx="11" class="suit-accent" />
+                    <rect x="89" y="126" width="7" height="22" rx="3.5" fill="#ffffff" opacity="0.35" />
+
+                    <rect x="273" y="118" width="22" height="48" rx="11" class="suit-accent" />
+                    <rect x="284" y="126" width="7" height="22" rx="3.5" fill="#ffffff" opacity="0.35" />
+                  </g>
+
+                  <!-- ROUNDED HELMET HEAD -->
+                  <g>
+                    <!-- Outer Helmet Shell -->
+                    <rect x="98" y="72" width="184" height="136" rx="64" class="suit-primary" />
+                    <!-- Helmet Top Specular Shine -->
+                    <ellipse cx="160" cy="90" rx="42" ry="10" fill="#ffffff" opacity="0.38" />
+
+                    <!-- Inner White Trim Ring -->
+                    <rect x="110" y="84" width="160" height="112" rx="52" fill="#f8fafc" />
+
+                    <!-- Dark Visor Screen -->
+                    <rect x="118" y="92" width="144" height="96" rx="44" fill="url(#visorGrad)" />
+
+                    <!-- Rosy Glowing Cheeks -->
+                    <ellipse cx="140" cy="158" rx="11" ry="6.5" fill="#fb7185" opacity="0.72" />
+                    <ellipse cx="240" cy="158" rx="11" ry="6.5" fill="#fb7185" opacity="0.72" />
+
+                    <!-- EYES GROUP (Normal Expressive Eyes with Cursor Tracking) -->
+                    <g id="eyes-normal">
+                      <!-- Left Eye Socket -->
+                      <g transform="translate(154, 134)">
+                        <ellipse cx="0" cy="0" rx="16" ry="18" fill="#0f172a" />
+                        <ellipse cx="0" cy="0" rx="14" ry="16" fill="#38bdf8" opacity="0.22" />
+                        <!-- Moving Pupil Group -->
+                        <g id="pupil-left">
+                          <circle cx="0" cy="0" r="10.5" fill="#7dd3fc" />
+                          <circle cx="0" cy="0" r="6" fill="#0c4a6e" />
+                          <circle cx="-3.5" cy="-4" r="3.5" fill="#ffffff" />
+                          <circle cx="3.5" cy="3.5" r="1.6" fill="#ffffff" opacity="0.85" />
+                        </g>
+                        <!-- Animated Blinking Eyelid -->
+                        <rect x="-17" y="-19" width="34" height="38" rx="14" fill="#0f172a" class="pip-eyelid" />
+                      </g>
+
+                      <!-- Right Eye Socket -->
+                      <g transform="translate(226, 134)">
+                        <ellipse cx="0" cy="0" rx="16" ry="18" fill="#0f172a" />
+                        <ellipse cx="0" cy="0" rx="14" ry="16" fill="#38bdf8" opacity="0.22" />
+                        <!-- Moving Pupil Group -->
+                        <g id="pupil-right">
+                          <circle cx="0" cy="0" r="10.5" fill="#7dd3fc" />
+                          <circle cx="0" cy="0" r="6" fill="#0c4a6e" />
+                          <circle cx="-3.5" cy="-4" r="3.5" fill="#ffffff" />
+                          <circle cx="3.5" cy="3.5" r="1.6" fill="#ffffff" opacity="0.85" />
+                        </g>
+                        <!-- Animated Blinking Eyelid -->
+                        <rect x="-17" y="-19" width="34" height="38" rx="14" fill="#0f172a" class="pip-eyelid" />
+                      </g>
+                    </g>
+
+                    <!-- EYES GROUP (Happy Squint ^ ^ shown on Hello / Jump) -->
+                    <g id="eyes-happy" class="hidden">
+                      <path d="M139 138 Q154 118 169 138" fill="none" stroke="#7dd3fc" stroke-width="6.5" stroke-linecap="round" />
+                      <path d="M211 138 Q226 118 241 138" fill="none" stroke="#7dd3fc" stroke-width="6.5" stroke-linecap="round" />
+                    </g>
+
+                    <!-- CUTE MOUTH (Switches between smile and happy open mouth) -->
+                    <path id="mouth-smile" d="M179 160 Q190 171 201 160" fill="none" stroke="#bae6fd" stroke-width="4.5" stroke-linecap="round" />
+                    <path id="mouth-happy" d="M177 157 Q190 176 203 157 Z" fill="#fb7185" stroke="#bae6fd" stroke-width="3" stroke-linejoin="round" class="hidden" />
+
+                    <!-- Glossy Glass Visor Overlay -->
+                    <path d="M126 122 C130 98, 165 94, 210 96 C175 108, 146 126, 128 156 C122 145, 124 132, 126 122 Z" fill="url(#visorGloss)" pointer-events="none" />
+                  </g>
+
+                </g>
+              </g>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CLEAN FEATURE STRIP ================= -->
+    <section class="mt-8 lg:mt-4 grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- Card 1 -->
+      <div class="bg-white/70 backdrop-blur-md border border-white/80 rounded-3xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all">
+        <div class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 mb-1">Curious Eye Tracking</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Pip’s glowing visor pupils smoothly follow your pointer across the screen with subtle parallax depth.
+        </p>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="bg-white/70 backdrop-blur-md border border-white/80 rounded-3xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 mb-1">Tap to Leap &amp; Recolor</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Click Pip anytime for a spring-powered rocket jump, sparkle confetti burst, and vibrant suit palette shift.
+        </p>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="bg-white/70 backdrop-blur-md border border-white/80 rounded-3xl p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            <path d="M19 3v4M21 5h-4"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 mb-1">100% Pure Inline Vector</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Every cloud, twinkling star, hill, and character joint is drawn in crisp single-file SVG—zero external images.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-6 py-6 text-center text-xs opacity-65 relative z-10">
+    Crafted as a single self-contained HTML experience • Click Pip or press <span class="font-semibold">Space</span> to say hello!
+  </footer>
+
+  <!-- ================= INTERACTIVITY SCRIPT ================= -->
+  <script>
+    (function () {
+      // --- Suit Palettes ---
+      const palettes = [
+        {
+          name: 'Nebula Sky',
+          primary: '#38bdf8',
+          secondary: '#0284c7',
+          highlight: '#bae6fd',
+          accent: '#fb7185',
+          swatch: 'bg-sky-400'
+        },
+        {
+          name: 'Coral Comet',
+          primary: '#fb7185',
+          secondary: '#e11d48',
+          highlight: '#fecdd3',
+          accent: '#fbbf24',
+          swatch: 'bg-rose-400'
+        },
+        {
+          name: 'Mint Meteor',
+          primary: '#34d399',
+          secondary: '#059669',
+          highlight: '#a7f3d0',
+          accent: '#f472b6',
+          swatch: 'bg-emerald-400'
+        },
+        {
+          name: 'Cosmic Grape',
+          primary: '#a78bfa',
+          secondary: '#7c3aed',
+          highlight: '#ddd6fe',
+          accent: '#2dd4bf',
+          swatch: 'bg-violet-400'
+        },
+        {
+          name: 'Solar Tangerine',
+          primary: '#fbbf24',
+          secondary: '#d97706',
+          highlight: '#fef08a',
+          accent: '#38bdf8',
+          swatch: 'bg-amber-400'
+        }
+      ];
+
+      const greetings = [
+        { text: "Beep-boop! Nice to meet you, Earth friend!", mood: "Status: Overjoyed!" },
+        { text: "Wheee! My thrusters are warmed up and ready!", mood: "Status: Ready for Orbit" },
+        { text: "Have you seen any shooting stars today?", mood: "Status: Star-Gazing" },
+        { text: "High-five! You just made my antenna wiggle!", mood: "Status: Extra Happy" },
+        { text: "Scanning vibes... 100% awesome detected!", mood: "Status: Beaming!" }
+      ];
+
+      let paletteIndex = 0;
+      let greetingIndex = 0;
+      let speechTimer = null;
+      let happyTimer = null;
+      let isNightMode = false;
+
+      // DOM References
+      const root = document.documentElement;
+      const pipBtn = document.getElementById('pip-character-btn');
+      const pipSvg = document.getElementById('pip-svg');
+      const pipJumpGroup = document.getElementById('pip-jump-group');
+      const pipLeftArm = document.getElementById('pip-left-arm');
+      const particleStage = document.getElementById('particle-stage');
+
+      const sayHelloBtn = document.getElementById('say-hello-btn');
+      const trickJumpBtn = document.getElementById('trick-jump-btn');
+      const navColorBtn = document.getElementById('nav-color-btn');
+      const colorSwatchDot = document.getElementById('color-swatch-dot');
+      const suitNameBadge = document.getElementById('suit-name-badge');
+
+      const speechBubble = document.getElementById('speech-bubble');
+      const speechText = document.getElementById('speech-text');
+      const speechMood = document.getElementById('speech-mood');
+
+      const eyesNormal = document.getElementById('eyes-normal');
+      const eyesHappy = document.getElementById('eyes-happy');
+      const mouthSmile = document.getElementById('mouth-smile');
+      const mouthHappy = document.getElementById('mouth-happy');
+
+      const pupilLeft = document.getElementById('pupil-left');
+      const pupilRight = document.getElementById('pupil-right');
+
+      const parallaxPlanet = document.getElementById('parallax-planet');
+      const parallaxClouds = document.getElementById('parallax-clouds');
+
+      const themeToggleBtn = document.getElementById('theme-toggle-btn');
+      const nightSkyOverlay = document.getElementById('night-sky-overlay');
+      const starsLayer = document.getElementById('stars-layer');
+      const hillBack = document.getElementById('hill-back');
+      const hillFront = document.getElementById('hill-front');
+      const themeIconSun = document.getElementById('theme-icon-sun');
+      const themeIconMoon = document.getElementById('theme-icon-moon');
+      const themeLabel = document.getElementById('theme-label');
+
+      // --- 1. Smooth Cursor Eye Tracking & Subtle Background Parallax ---
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+
+      function handlePointerMove(clientX, clientY) {
+        const rect = pipSvg.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height * 0.34; // Eye level
+
+        const dx = clientX - centerX;
+        const dy = clientY - centerY;
+        const dist = Math.hypot(dx, dy) || 1;
+        const maxOffset = 5.5;
+        const clamped = Math.min(dist / 28, maxOffset);
+
+        targetX = (dx / dist) * clamped;
+        targetY = (dy / dist) * clamped;
+
+        // Subtle scenery parallax
+        const normX = (clientX / window.innerWidth - 0.5) * 2;
+        const normY = (clientY / window.innerHeight - 0.5) * 2;
+        if (parallaxPlanet) {
+          parallaxPlanet.setAttribute('transform', `translate(${1150 - normX * 18}, ${155 - normY * 12})`);
+        }
+        if (parallaxClouds) {
+          parallaxClouds.style.transform = `translate(${-normX * 10}px, ${-normY * 6}px)`;
+        }
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        handlePointerMove(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      document.addEventListener('mouseleave', () => {
+        targetX = 0;
+        targetY = 0;
+      });
+
+      function animateEyes() {
+        currentX += (targetX - currentX) * 0.16;
+        currentY += (targetY - currentY) * 0.16;
+        const transformStr = `translate(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px)`;
+        pupilLeft.style.transform = transformStr;
+        pupilRight.style.transform = transformStr;
+        requestAnimationFrame(animateEyes);
+      }
+      requestAnimationFrame(animateEyes);
+
+      // --- 2. Sparkle Confetti Burst (Pure SVG Particles) ---
+      function spawnSparkles(count = 10) {
+        const colors = ['#38bdf8', '#fb7185', '#fbbf24', '#34d399', '#a78bfa'];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
+          const radius = 90 + Math.random() * 75;
+          const tx = Math.cos(angle) * radius;
+          const ty = Math.sin(angle) * radius - 25;
+          const rot = Math.round(Math.random() * 240 - 120) + 'deg';
+          const color = colors[i % colors.length];
+          const size = 14 + Math.random() * 10;
+
+          const el = document.createElement('div');
+          el.className = 'sparkle-particle';
+          el.style.left = '50%';
+          el.style.top = '48%';
+          el.style.width = `${size}px`;
+          el.style.height = `${size}px`;
+          el.style.setProperty('--tx', `${tx}px`);
+          el.style.setProperty('--ty', `${ty}px`);
+          el.style.setProperty('--rot', rot);
+
+          // Alternate between 4-point star and heart/circle SVG
+          if (i % 2 === 0) {
+            el.innerHTML = `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z" fill="${color}"/></svg>`;
+          } else {
+            el.innerHTML = `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="7" fill="${color}"/></svg>`;
+          }
+
+          particleStage.appendChild(el);
+          setTimeout(() => el.remove(), 900);
+        }
+      }
+
+      // --- 3. Expression Control ---
+      function triggerHappyExpression(duration = 1500) {
+        clearTimeout(happyTimer);
+        eyesNormal.classList.add('hidden');
+        eyesHappy.classList.remove('hidden');
+        mouthSmile.classList.add('hidden');
+        mouthHappy.classList.remove('hidden');
+
+        happyTimer = setTimeout(() => {
+          eyesHappy.classList.add('hidden');
+          eyesNormal.classList.remove('hidden');
+          mouthHappy.classList.add('hidden');
+          mouthSmile.classList.remove('hidden');
+        }, duration);
+      }
+
+      // --- 4. Jump & Wave Triggers ---
+      function triggerJump() {
+        pipJumpGroup.classList.remove('pip-jump-trigger');
+        void pipJumpGroup.offsetWidth; // Force reflow to restart animation
+        pipJumpGroup.classList.add('pip-jump-trigger');
+      }
+
+      function triggerWave() {
+        pipLeftArm.classList.remove('is-waving');
+        void pipLeftArm.offsetWidth;
+        pipLeftArm.classList.add('is-waving');
+        setTimeout(() => pipLeftArm.classList.remove('is-waving'), 2000);
+      }
+
+      // --- 5. Suit Color Changer ---
+      function cycleSuitColor() {
+        paletteIndex = (paletteIndex + 1) % palettes.length;
+        const p = palettes[paletteIndex];
+        root.style.setProperty('--suit-primary', p.primary);
+        root.style.setProperty('--suit-secondary', p.secondary);
+        root.style.setProperty('--suit-highlight', p.highlight);
+        root.style.setProperty('--suit-accent', p.accent);
+
+        colorSwatchDot.className = `w-3.5 h-3.5 rounded-full ring-2 ring-white shadow-inner ${p.swatch}`;
+        suitNameBadge.textContent = p.name;
+      }
+
+      // --- 6. Speech Bubble ("Say Hello") ---
+      function showSpeechBubble(customMsg) {
+        clearTimeout(speechTimer);
+        const msg = customMsg || greetings[greetingIndex];
+        if (!customMsg) {
+          greetingIndex = (greetingIndex + 1) % greetings.length;
+        }
+        speechText.textContent = msg.text;
+        speechMood.textContent = msg.mood;
+
+        speechBubble.classList.remove('visible');
+        void speechBubble.offsetWidth;
+        speechBubble.classList.add('visible');
+
+        speechTimer = setTimeout(() => {
+          speechBubble.classList.remove('visible');
+        }, 4200);
+      }
+
+      // --- Event Listeners ---
+      sayHelloBtn.addEventListener('click', () => {
+        showSpeechBubble();
+        triggerWave();
+        triggerJump();
+        triggerHappyExpression(1800);
+        spawnSparkles(12);
+      });
+
+      function handleCharacterClick() {
+        cycleSuitColor();
+        triggerJump();
+        triggerWave();
+        triggerHappyExpression(1500);
+        spawnSparkles(12);
+        showSpeechBubble({
+          text: `Boing! Loving this ${palettes[paletteIndex].name} look!`,
+          mood: `Suit: ${palettes[paletteIndex].name}`
+        });
+      }
+
+      pipBtn.addEventListener('click', handleCharacterClick);
+      trickJumpBtn.addEventListener('click', handleCharacterClick);
+      navColorBtn.addEventListener('click', () => {
+        cycleSuitColor();
+        spawnSparkles(7);
+      });
+
+      // Spacebar shortcut to Say Hello
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && document.activeElement === document.body) {
+          e.preventDefault();
+          sayHelloBtn.click();
+        }
+      });
+
+      // --- 7. Day / Starlight Sky Toggle ---
+      themeToggleBtn.addEventListener('click', () => {
+        isNightMode = !isNightMode;
+        document.body.classList.toggle('night-mode', isNightMode);
+
+        if (isNightMode) {
+          nightSkyOverlay.classList.remove('opacity-0');
+          nightSkyOverlay.classList.add('opacity-100');
+          starsLayer.classList.remove('opacity-35');
+          starsLayer.classList.add('opacity-100');
+          parallaxClouds.style.opacity = '0.18';
+          hillBack.setAttribute('fill', 'url(#hillNightBack)');
+          hillFront.setAttribute('fill', 'url(#hillNightFront)');
+          themeIconSun.classList.remove('hidden');
+          themeIconMoon.classList.add('hidden');
+          themeLabel.textContent = 'Daylight';
+          showSpeechBubble({
+            text: "Ooh, starlight mode! Look at all those constellations!",
+            mood: "Status: Night Explorer"
+          });
+        } else {
+          nightSkyOverlay.classList.remove('opacity-100');
+          nightSkyOverlay.classList.add('opacity-0');
+          starsLayer.classList.remove('opacity-100');
+          starsLayer.classList.add('opacity-35');
+          parallaxClouds.style.opacity = '1';
+          hillBack.setAttribute('fill', 'url(#hillBackGrad)');
+          hillFront.setAttribute('fill', 'url(#hillFrontGrad)');
+          themeIconSun.classList.add('hidden');
+          themeIconMoon.classList.remove('hidden');
+          themeLabel.textContent = 'Starlight';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
