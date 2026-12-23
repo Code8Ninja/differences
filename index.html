@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Differences — Showcase</title>
+<style>
+  :root{color-scheme:light dark;--bg:#fbf7ef;--card:#fff;--text:#222;--line:#ddd}
+  @media(prefers-color-scheme:dark){:root{--bg:#14161c;--card:#1e212a;--text:#eee;--line:#333}}
+  body{margin:0;padding:32px 16px;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+  h1,header p{text-align:center}
+  main{max-width:1100px;margin:auto;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+  article{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .view{height:240px;overflow:hidden;display:grid;place-items:center;position:relative}
+  iframe{position:absolute;top:0;left:0;width:400%;height:400%;border:0;transform:scale(.25);transform-origin:0 0;pointer-events:none}
+  .info{padding:16px;border-top:1px solid var(--line)}
+  h2{margin:0 0 4px;font-size:1.2rem}
+  a{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:99px;background:#f97316;color:#fff;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>Differences</h1>
+  <p>Pick one and compare.</p>
+</header>
+<main>
+  <article>
+    <div class="view"><iframe src="claude/index.html" title="Fenn preview" tabindex="-1" loading="lazy"></iframe></div>
+    <div class="info"><h2>Fenn the Fox</h2><div>claude · forest guide</div><a href="claude/index.html">Open</a></div>
+  </article>
+  <article>
+    <div class="view"><iframe src="hydro/index.html" title="Pip preview" tabindex="-1" loading="lazy"></iframe></div>
+    <div class="info"><h2>Pip</h2><div>hydro · space explorer</div><a href="hydro/index.html">Open</a></div>
+  </article>
+  <article>
+    <div class="view"><iframe src="muse/index.html" title="Muse preview" tabindex="-1" loading="lazy"></iframe></div>
+    <div class="info"><h2>Nova</h2><div>muse</div><a href="muse/index.html">Open</a></div>
+  </article>
+</main>
+</body>
+</html>
