@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fenn the Fox — Your Curious Forest Guide</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+  :root{
+    --fur:#ff8a3d; --fur-d:#e0661f; --cream:#fff1dc;
+    --ink:#2a1a14;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family: "Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    background:#12372f; color:#fff; overflow-x:hidden;
+  }
+  h1,h2,h3,.display{font-family:"Baloo 2","Fredoka","Trebuchet MS","Segoe UI",system-ui,sans-serif; letter-spacing:-.01em}
+
+  /* ---------- HERO SCENE ---------- */
+  .hero{
+    position:relative; min-height:100svh; overflow:hidden; isolation:isolate;
+    background:linear-gradient(180deg,#1b1250 0%,#4b2380 34%,#a63d93 62%,#ff8f78 88%,#ffc27a 100%);
+  }
+  .layer{position:absolute; pointer-events:none}
+  .stars{inset:0; width:100%; height:62%}
+  .star{animation:twinkle 3s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+  @keyframes twinkle{0%,100%{opacity:.25; transform:scale(.7)}50%{opacity:1; transform:scale(1.15)}}
+
+  .sun{right:2%; bottom:14%; width:min(620px,92vw); z-index:0}
+  .sun .pulse{animation:sunPulse 6s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+  @keyframes sunPulse{0%,100%{transform:scale(1); opacity:.9}50%{transform:scale(1.06); opacity:1}}
+
+  .cloud{left:0; color:rgba(255,236,246,.85); animation:drift linear infinite; filter:drop-shadow(0 8px 14px rgba(70,20,100,.25))}
+  @keyframes drift{from{transform:translateX(-340px)}to{transform:translateX(calc(100vw + 340px))}}
+
+  .hills{left:0; bottom:0; width:100%; height:min(44vh,440px); z-index:1}
+  .firefly{position:absolute; width:6px; height:6px; border-radius:50%; background:#fff6a8;
+    box-shadow:0 0 10px 4px rgba(255,238,120,.7); z-index:2; pointer-events:none;
+    animation:fly var(--d,9s) ease-in-out infinite alternate, glow 2.4s ease-in-out infinite}
+  @keyframes fly{
+    0%{transform:translate(0,0)} 33%{transform:translate(var(--x1),var(--y1))}
+    66%{transform:translate(var(--x2),var(--y2))} 100%{transform:translate(var(--x3),var(--y3))}}
+  @keyframes glow{0%,100%{opacity:.25}50%{opacity:1}}
+
+  /* ---------- NAV ---------- */
+  .nav-link{opacity:.85; transition:.2s; font-weight:700}
+  .nav-link:hover{opacity:1; color:#ffd166}
+
+  /* ---------- HERO TEXT ---------- */
+  .badge{display:inline-flex; align-items:center; gap:.5rem; padding:.4rem .9rem; border-radius:999px;
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(8px);
+    font-weight:800; font-size:.85rem}
+  .badge i{width:8px; height:8px; border-radius:50%; background:#7dffb2; box-shadow:0 0 0 0 rgba(125,255,178,.8); animation:ping 1.8s infinite}
+  @keyframes ping{to{box-shadow:0 0 0 10px rgba(125,255,178,0)}}
+  .headline{font-size:clamp(2.6rem,6.2vw,5rem); line-height:1.02; font-weight:800; text-shadow:0 4px 24px rgba(30,10,70,.35)}
+  .grad{
+    background:linear-gradient(90deg,var(--fur),#ffd166 70%); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 3px 10px rgba(30,10,70,.35)); transition:--x .3s;
+  }
+  .sub{font-size:clamp(1.05rem,1.6vw,1.3rem); line-height:1.55; max-width:34rem; color:rgba(255,255,255,.92); text-shadow:0 2px 12px rgba(30,10,70,.4)}
+
+  .hello-form{display:flex; flex-wrap:wrap; gap:.75rem; align-items:center}
+  .name-input{
+    flex:1 1 170px; min-width:0; padding:.95rem 1.2rem; border-radius:999px; border:2px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.14); color:#fff; font:inherit; font-weight:700; outline:none; backdrop-filter:blur(8px); transition:.2s
+  }
+  .name-input::placeholder{color:rgba(255,255,255,.7)}
+  .name-input:focus{border-color:var(--fur); background:rgba(255,255,255,.22)}
+  .btn{
+    position:relative; display:inline-flex; align-items:center; justify-content:center; gap:.6rem; cursor:pointer; border:0;
+    padding:.95rem 1.7rem; border-radius:999px; font:inherit; font-weight:900; font-size:1.05rem;
+    transition:transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s, background .4s;
+  }
+  .btn-primary{
+    color:var(--ink); background:linear-gradient(135deg,#ffe08a,var(--fur));
+    box-shadow:0 10px 0 -2px var(--fur-d), 0 18px 30px rgba(20,5,50,.4);
+  }
+  .btn-primary:hover{transform:translateY(-3px) scale(1.04)}
+  .btn-primary:active{transform:translateY(5px) scale(.98); box-shadow:0 3px 0 -2px var(--fur-d), 0 6px 14px rgba(20,5,50,.4)}
+  .btn-primary::after{content:""; position:absolute; inset:-4px; border-radius:inherit; border:2px solid var(--fur); opacity:0; animation:ring 2.6s ease-out infinite}
+  @keyframes ring{0%{transform:scale(.96); opacity:.9}100%{transform:scale(1.18,1.4); opacity:0}}
+  .btn-primary svg{animation:handWave 2.2s ease-in-out infinite; transform-origin:70% 80%}
+  @keyframes handWave{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(18deg)}80%{transform:rotate(-12deg)}90%{transform:rotate(14deg)}}
+  .btn-ghost{background:rgba(255,255,255,.16); color:#fff; border:2px solid rgba(255,255,255,.35); backdrop-filter:blur(8px)}
+  .btn-ghost:hover{background:rgba(255,255,255,.26); transform:translateY(-3px)}
+
+  .swatch{width:30px; height:30px; border-radius:50%; border:3px solid rgba(255,255,255,.5); cursor:pointer; transition:.2s; padding:0}
+  .swatch:hover{transform:scale(1.18)}
+  .swatch.active{border-color:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.35); transform:scale(1.15)}
+
+  /* ---------- STAGE / FOX ---------- */
+  .stage{position:relative; width:min(470px,88vw); margin-inline:auto; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent}
+  #fox{display:block; width:100%; height:auto; overflow:visible; cursor:pointer; outline:none; filter:drop-shadow(0 16px 24px rgba(30,10,60,.25))}
+  #fox:focus-visible{filter:drop-shadow(0 0 10px #fff)}
+
+  #fox *{transform-box:view-box}
+  .fur{fill:var(--fur); transition:fill .5s}
+  .furd{fill:var(--fur-d); transition:fill .5s}
+  .cream{fill:var(--cream); transition:fill .5s}
+  .furs{stroke:var(--fur); transition:stroke .5s}
+
+  #jumper{transform-origin:200px 408px}
+  #shadow{transform-origin:200px 408px}
+  #torso{transform-origin:200px 408px; animation:breathe 3.4s ease-in-out infinite}
+  #head{transform-origin:200px 285px; animation:bob 4.2s ease-in-out infinite}
+  #tail{transform-origin:268px 345px; animation:tailWag 2.6s ease-in-out infinite}
+  #eyes{transform-origin:200px 207px; animation:blink 5s infinite}
+  #earL{transform-origin:150px 130px; animation:twitch 7s infinite}
+  #earR{transform-origin:250px 130px; animation:twitch 7s 2.3s infinite}
+  #armR{transform-origin:268px 315px; animation:armIdle 3.4s ease-in-out infinite}
+  #armL{transform-origin:138px 305px; animation:armIdleL 3.4s ease-in-out infinite}
+  #needle{transform-origin:200px 337px; animation:needle 3s ease-in-out infinite}
+  .waving #armR{animation:wave .42s ease-in-out infinite}
+  .waving #head{animation:bobFast .6s ease-in-out infinite}
+  .waving #tail{animation-duration:.7s}
+
+  @keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.028)}}
+  @keyframes bob{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-3px)}}
+  @keyframes bobFast{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-4px)}}
+  @keyframes tailWag{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(10deg)}}
+  @keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.07)}}
+  @keyframes twitch{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-9deg)}93%{transform:rotate(4deg)}96%{transform:rotate(-2deg)}}
+  @keyframes armIdle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
+  @keyframes armIdleL{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-4deg)}}
+  @keyframes wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(24deg)}}
+  @keyframes needle{0%,100%{transform:rotate(-25deg)}50%{transform:rotate(30deg)}}
+
+  #mouthOpen{opacity:0; transform-origin:200px 254px}
+  #smile{transition:opacity .1s}
+  .talking #smile{opacity:0}
+  .talking #mouthOpen{opacity:1; animation:talk .22s ease-in-out infinite alternate}
+  @keyframes talk{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+
+  /* Speech bubble */
+  .bubble{
+    position:absolute; z-index:20; left:-14%; bottom:88%; width:max-content; max-width:min(270px,78vw);
+    background:#fff; color:#2b1b5e; padding:.9rem 1.15rem; border-radius:26px; font-weight:800; font-size:1.02rem; line-height:1.35;
+    box-shadow:0 14px 34px rgba(25,8,60,.35); transform-origin:90% 100%;
+    transform:scale(.3) translateY(14px) rotate(-6deg); opacity:0; pointer-events:none;
+    transition:transform .45s cubic-bezier(.3,1.7,.5,1), opacity .25s;
+  }
+  .bubble.show{transform:scale(1) translateY(0) rotate(0); opacity:1}
+  .bubble::after{content:""; position:absolute; right:22%; bottom:-11px; width:24px; height:24px; background:#fff; border-radius:0 0 8px 0; transform:rotate(45deg) skew(10deg,10deg)}
+  @media(max-width:640px){.bubble{left:2%; bottom:90%}}
+
+  .spark{position:absolute; left:50%; top:38%; width:26px; height:26px; pointer-events:none; z-index:15}
+
+  .hint{display:inline-flex; align-items:center; gap:.5rem; margin-top:.6rem; padding:.45rem .9rem; border-radius:999px; font-size:.85rem; font-weight:800;
+    background:rgba(20,8,60,.35); border:1px solid rgba(255,255,255,.2); backdrop-filter:blur(6px)}
+
+  /* ---------- FEATURES ---------- */
+  .features{background:linear-gradient(180deg,#12372f,#0c2621); position:relative}
+  .card{
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:28px; padding:2rem;
+    transition:transform .3s cubic-bezier(.3,1.5,.5,1), background .3s, border-color .3s;
+  }
+  .card:hover{transform:translateY(-8px) rotate(-.6deg); background:rgba(255,255,255,.1); border-color:var(--fur)}
+  .icon-wrap{width:64px; height:64px; border-radius:20px; display:grid; place-items:center; margin-bottom:1.2rem;
+    background:linear-gradient(135deg,var(--fur),#ffd166); box-shadow:0 8px 0 -2px var(--fur-d); transition:background .5s, box-shadow .5s}
+  .card:hover .icon-wrap svg{animation:wiggle .6s ease}
+  @keyframes wiggle{25%{transform:rotate(-14deg) scale(1.1)}75%{transform:rotate(14deg) scale(1.1)}}
+
+  .reveal{opacity:0; transform:translateY(34px); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.9,.3,1)}
+  .reveal.in{opacity:1; transform:none}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
+    .cloud{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared SVG symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="pine" viewBox="0 0 60 100">
+      <path d="M30 0 L52 34 H8Z" fill="currentColor"/>
+      <path d="M30 22 L56 62 H4Z" fill="currentColor"/>
+      <path d="M30 44 L60 88 H0Z" fill="currentColor"/>
+      <rect x="26" y="86" width="8" height="14" fill="currentColor"/>
+    </symbol>
+    <symbol id="cloud" viewBox="0 0 200 80">
+      <g fill="currentColor">
+        <circle cx="55" cy="48" r="26"/><circle cx="97" cy="34" r="32"/>
+        <circle cx="142" cy="46" r="26"/><circle cx="170" cy="56" r="17"/>
+        <rect x="38" y="50" width="146" height="24" rx="12"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="hero" id="top">
+  <!-- Sky decorations -->
+  <svg class="layer stars" id="stars" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+
+  <svg class="layer sun" viewBox="0 0 600 600" aria-hidden="true">
+    <defs>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/>
+        <stop offset=".45" stop-color="#ffb36b" stop-opacity=".45"/>
+        <stop offset="1" stop-color="#ff6fa8" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="sunBody" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff1a8"/><stop offset="1" stop-color="#ff9d5c"/>
+      </linearGradient>
+    </defs>
+    <circle class="pulse" cx="300" cy="320" r="290" fill="url(#glow)"/>
+    <circle cx="300" cy="320" r="150" fill="url(#sunBody)"/>
+  </svg>
+
+  <svg class="layer cloud" style="top:13%; width:270px; animation-duration:80s; animation-delay:-12s" viewBox="0 0 200 80" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="layer cloud" style="top:30%; width:180px; animation-duration:60s; animation-delay:-44s; opacity:.8" viewBox="0 0 200 80" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="layer cloud" style="top:6%; width:150px; animation-duration:95s; animation-delay:-70s; opacity:.65" viewBox="0 0 200 80" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="layer cloud" style="top:44%; width:230px; animation-duration:110s; animation-delay:-30s; opacity:.7" viewBox="0 0 200 80" aria-hidden="true"><use href="#cloud"/></svg>
+
+  <!-- Hills + trees -->
+  <svg class="layer hills" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 200 C200 120 380 150 560 190 C760 235 940 120 1160 150 C1300 170 1380 200 1440 180 L1440 400 L0 400Z" fill="#5a3a9a"/>
+    <g style="color:#4a2f88">
+      <use href="#pine" x="50" y="118" width="40" height="67"/><use href="#pine" x="92" y="126" width="34" height="58"/>
+      <use href="#pine" x="400" y="108" width="40" height="68"/><use href="#pine" x="440" y="120" width="32" height="56"/>
+      <use href="#pine" x="880" y="105" width="38" height="64"/><use href="#pine" x="990" y="76" width="42" height="70"/>
+      <use href="#pine" x="1030" y="84" width="34" height="60"/><use href="#pine" x="1330" y="116" width="40" height="68"/>
+    </g>
+    <path d="M0 260 C180 210 360 230 520 250 C720 275 900 200 1120 225 C1280 245 1380 250 1440 235 L1440 400 L0 400Z" fill="#2a6b6b"/>
+    <g style="color:#1f5a5a">
+      <use href="#pine" x="150" y="170" width="48" height="80"/><use href="#pine" x="200" y="182" width="38" height="64"/>
+      <use href="#pine" x="560" y="190" width="46" height="78"/><use href="#pine" x="760" y="190" width="50" height="82"/>
+      <use href="#pine" x="805" y="204" width="36" height="60"/><use href="#pine" x="1180" y="160" width="48" height="80"/>
+      <use href="#pine" x="1230" y="172" width="38" height="64"/>
+    </g>
+    <path d="M0 330 C240 290 420 320 640 335 C860 350 1100 290 1440 320 L1440 400 L0 400Z" fill="#12372f"/>
+    <g style="color:#0b2b24">
+      <use href="#pine" x="-10" y="190" width="84" height="140"/><use href="#pine" x="64" y="224" width="62" height="104"/>
+      <use href="#pine" x="1300" y="180" width="86" height="144"/><use href="#pine" x="1376" y="214" width="66" height="110"/>
+      <use href="#pine" x="1250" y="236" width="52" height="88"/>
+    </g>
+  </svg>
+
+  <div id="fireflies" class="layer" style="inset:0" aria-hidden="true"></div>
+
+  <!-- Nav -->
+  <nav class="relative z-20 flex items-center justify-between px-6 md:px-12 py-5">
+    <a href="#top" class="flex items-center gap-3 display font-extrabold text-xl">
+      <svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M14 50 L18 10 L46 32Z M86 50 L82 10 L54 32Z" class="fur" stroke-linejoin="round" style="stroke:var(--fur);stroke-width:6"/>
+        <path d="M10 52 C10 30 30 24 50 24 C70 24 90 30 90 52 C90 74 70 90 50 90 C30 90 10 74 10 52Z" class="fur"/>
+        <path d="M12 58 Q28 56 40 72 Q50 78 60 72 Q72 56 88 58 C82 80 66 90 50 90 C34 90 18 80 12 58Z" class="cream"/>
+        <circle cx="34" cy="52" r="6" fill="#2a1a14"/><circle cx="66" cy="52" r="6" fill="#2a1a14"/>
+        <ellipse cx="50" cy="68" rx="6" ry="4.5" fill="#2a1a14"/>
+      </svg>
+      Fenn &amp; Friends
+    </a>
+    <div class="hidden md:flex items-center gap-8">
+      <a class="nav-link" href="#about">Meet Fenn</a>
+      <a class="nav-link" href="#play">How to play</a>
+      <a class="nav-link" href="#forest">The forest</a>
+    </div>
+    <button class="btn btn-ghost !py-2 !px-5 !text-sm" id="navHello" type="button">Wave at Fenn</button>
+  </nav>
+
+  <!-- Hero content -->
+  <div class="relative z-10 mx-auto max-w-7xl px-6 md:px-12 pt-6 pb-24 md:pb-16 grid md:grid-cols-2 gap-10 md:gap-6 items-center" style="min-height:calc(100svh - 90px)">
+    <div class="pt-4 md:pt-0">
+      <span class="badge"><i></i> Fenn is online &amp; feeling curious</span>
+      <h1 class="headline mt-5">Every adventure starts with a <span class="grad">hello</span>.</h1>
+      <p class="sub mt-5">Meet Fenn, a tiny forest explorer with a big imagination. Say hi, poke around, and see what your new friend gets up to.</p>
+
+      <form class="hello-form mt-8" id="helloForm" autocomplete="off">
+        <input class="name-input" id="nameInput" type="text" maxlength="18" placeholder="Your name (optional)" aria-label="Your name" />
+        <button class="btn btn-primary" type="submit" id="helloBtn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5M14 11.5V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L4 15.5a1.6 1.6 0 0 1 2.5-2L8 15"/>
+          </svg>
+          Say Hello
+        </button>
+      </form>
+
+      <div class="flex items-center flex-wrap gap-4 mt-6">
+        <span class="font-extrabold text-sm opacity-90">Fenn's fur:</span>
+        <div class="flex gap-2.5" id="swatches" role="group" aria-label="Fur color"></div>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <div class="stage" id="stage">
+        <div class="bubble" id="bubble" role="status" aria-live="polite"><span id="bubbleText"></span></div>
+
+        <svg id="fox" viewBox="-10 0 430 440" role="button" tabindex="0" aria-label="Fenn the fox. Click to make Fenn jump and change color.">
+          <defs>
+            <clipPath id="tailClip">
+              <path d="M262 355 C335 372 400 330 378 240 C352 275 325 285 268 292 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- Ground -->
+          <ellipse cx="200" cy="414" rx="190" ry="22" fill="#1f6b55"/>
+          <ellipse cx="200" cy="410" rx="190" ry="16" fill="#2a8467" opacity=".6"/>
+          <g fill="#3aa57e">
+            <path d="M20 414 Q22 394 30 386 Q30 402 36 414Z"/><path d="M32 414 Q38 398 48 394 Q44 406 44 414Z"/>
+            <path d="M356 414 Q360 396 372 388 Q368 404 372 414Z"/><path d="M370 414 Q378 402 390 400 Q382 410 382 414Z"/>
+          </g>
+          <!-- mushroom -->
+          <g>
+            <rect x="64" y="396" width="10" height="18" rx="5" fill="#fff1dc"/>
+            <path d="M50 398 C50 378 88 378 88 398 Z" fill="#ff4d6d"/>
+            <circle cx="62" cy="392" r="3" fill="#fff"/><circle cx="75" cy="388" r="3.5" fill="#fff"/><circle cx="81" cy="395" r="2" fill="#fff"/>
+          </g>
+          <!-- flowers -->
+          <g>
+            <path d="M338 414 V392" stroke="#2f9a6e" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#ffd166"><circle cx="338" cy="384" r="5"/><circle cx="345" cy="390" r="5"/><circle cx="331" cy="390" r="5"/><circle cx="338" cy="396" r="5" opacity="0"/><circle cx="334" cy="381" r="5"/><circle cx="343" cy="381" r="5"/></g>
+            <circle cx="338" cy="387" r="4" fill="#ff7a59"/>
+          </g>
+          <ellipse id="shadow" cx="200" cy="410" rx="105" ry="11" fill="#000" opacity=".28"/>
+
+          <g id="jumper">
+            <g id="torso">
+              <!-- Tail -->
+              <g id="tail">
+                <path class="fur" d="M262 355 C335 372 400 330 378 240 C352 275 325 285 268 292 Z"/>
+                <g clip-path="url(#tailClip)"><circle class="cream" cx="382" cy="244" r="40"/></g>
+                <path d="M300 342 C340 340 372 316 378 280" fill="none" class="furd" style="fill:none;stroke:var(--fur-d);stroke-width:4;stroke-linecap:round;opacity:.35"/>
+              </g>
+
+              <!-- Body -->
+              <ellipse class="fur" cx="200" cy="335" rx="72" ry="72"/>
+              <ellipse class="cream" cx="200" cy="350" rx="46" ry="54"/>
+
+              <!-- Left arm (resting) -->
+              <g id="armL">
+                <path d="M140 302 Q116 328 126 362" fill="none" stroke-width="28" stroke-linecap="round" class="furs"/>
+                <circle cx="126" cy="366" r="15" fill="#3b2218"/>
+              </g>
+
+              <!-- Feet -->
+              <ellipse cx="165" cy="402" rx="27" ry="14" fill="#3b2218"/>
+              <ellipse cx="235" cy="402" rx="27" ry="14" fill="#3b2218"/>
+
+              <!-- Explorer compass -->
+              <circle cx="200" cy="337" r="12" fill="#ffc233" stroke="#c98a00" stroke-width="3"/>
+              <circle cx="200" cy="337" r="8" fill="#fffaf0"/>
+              <g id="needle"><path d="M200 330 L203 337 L197 337Z" fill="#ff4d6d"/><path d="M200 344 L203 337 L197 337Z" fill="#6b7a99"/></g>
+              <circle cx="200" cy="337" r="1.6" fill="#2a1a14"/>
+
+              <!-- Scarf (behind head) -->
+              <path d="M235 300 L246 346 L270 340 L260 296Z" fill="#2f33a8"/>
+              <path d="M240 322 L262 316 L265 328 L243 334Z" fill="#ffd166"/>
+              <path d="M135 272 Q200 305 265 272 L270 296 Q200 332 130 296 Z" fill="#3a3fbf"/>
+              <path d="M146 283 Q200 312 254 283 L256 290 Q200 320 144 291Z" fill="#ffd166" opacity=".9"/>
+
+              <!-- Right arm (waving) -->
+              <g id="armR">
+                <path d="M266 314 Q312 306 330 266" fill="none" stroke-width="28" stroke-linecap="round" class="furs"/>
+                <circle cx="332" cy="262" r="15" fill="#3b2218"/>
+              </g>
+
+              <!-- Head -->
+              <g id="head">
+                <g id="lookHead">
+                  <!-- Ears -->
+                  <g id="earL">
+                    <path d="M114 165 L120 58 L190 114 Z" class="fur furs" stroke-width="14" stroke-linejoin="round"/>
+                    <path d="M130 140 L130 86 L170 114 Z" fill="#ffb3c1" stroke="#ffb3c1" stroke-width="8" stroke-linejoin="round"/>
+                  </g>
+                  <g id="earR">
+                    <path d="M286 165 L280 58 L210 114 Z" class="fur furs" stroke-width="14" stroke-linejoin="round"/>
+                    <path d="M270 140 L270 86 L230 114 Z" fill="#ffb3c1" stroke="#ffb3c1" stroke-width="8" stroke-linejoin="round"/>
+                  </g>
+
+                  <!-- Face -->
+                  <path class="fur" d="M98 205 C98 135 148 110 200 110 C252 110 302 135 302 205 C302 252 262 287 200 287 C138 287 98 252 98 205Z"/>
+                  <path class="cream" d="M101 216 Q130 210 160 238 Q200 254 240 238 Q270 210 299 216 C291 262 250 287 200 287 C150 287 109 262 101 216Z"/>
+                  <!-- forehead tuft -->
+                  <path class="furd" d="M186 112 Q200 134 214 112 Q200 120 186 112Z" opacity=".7"/>
+
+                  <!-- Brows -->
+                  <path d="M140 176 Q159 164 178 173" fill="none" stroke-width="5" stroke-linecap="round" class="furs" style="stroke:var(--fur-d)"/>
+                  <path d="M222 173 Q241 164 260 176" fill="none" stroke-width="5" stroke-linecap="round" style="stroke:var(--fur-d)"/>
+
+                  <!-- Eyes -->
+                  <g id="eyes">
+                    <ellipse id="scL" cx="160" cy="207" rx="20" ry="24" fill="#fff"/>
+                    <ellipse id="scR" cx="240" cy="207" rx="20" ry="24" fill="#fff"/>
+                    <g id="pupL"><circle cx="160" cy="209" r="12.5" fill="#2a1a14"/><circle cx="164" cy="203" r="4.5" fill="#fff"/><circle cx="156" cy="214" r="2.2" fill="#fff"/></g>
+                    <g id="pupR"><circle cx="240" cy="209" r="12.5" fill="#2a1a14"/><circle cx="244" cy="203" r="4.5" fill="#fff"/><circle cx="236" cy="214" r="2.2" fill="#fff"/></g>
+                  </g>
+
+                  <!-- Blush -->
+                  <ellipse cx="128" cy="246" rx="12" ry="7" fill="#ff7aa2" opacity=".55"/>
+                  <ellipse cx="272" cy="246" rx="12" ry="7" fill="#ff7aa2" opacity=".55"/>
+
+                  <!-- Nose + mouth -->
+                  <path d="M188 233 Q200 228 212 233 Q211 246 200 247 Q189 246 188 233Z" fill="#2a1a14"/>
+                  <ellipse cx="197" cy="234" rx="3" ry="1.6" fill="#fff" opacity=".6"/>
+                  <g id="smile" fill="none" stroke="#2a1a14" stroke-width="3.2" stroke-linecap="round">
+                    <path d="M200 247 V254"/>
+                    <path d="M200 254 Q188 268 175 257"/>
+                    <path d="M200 254 Q212 268 225 257"/>
+                  </g>
+                  <g id="mouthOpen">
+                    <path d="M180 254 Q200 292 220 254 Z" fill="#6b1d2a"/>
+                    <ellipse cx="200" cy="268" rx="9" ry="5.5" fill="#ff7a8a"/>
+                  </g>
+
+                  <!-- Whiskers -->
+                  <g stroke="#2a1a14" stroke-width="2" stroke-linecap="round" opacity=".35" fill="none">
+                    <path d="M112 240 L90 236"/><path d="M112 250 L92 254"/>
+                    <path d="M288 240 L310 236"/><path d="M288 250 L308 254"/>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="hint" id="hint">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg>
+        Move your cursor &middot; click Fenn
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Features -->
+<main class="features">
+  <section id="about" class="mx-auto max-w-6xl px-6 md:px-12 py-20 md:py-28">
+    <div class="text-center max-w-2xl mx-auto reveal">
+      <p class="font-black uppercase tracking-widest text-sm" style="color:var(--fur)">Meet Fenn</p>
+      <h2 class="text-4xl md:text-5xl font-extrabold mt-2">A little fox with a big heart</h2>
+      <p class="mt-4 text-lg opacity-80">Fenn lives at the edge of the whispering pines, collecting shiny pebbles, chasing fireflies and making friends with everyone who stops by.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6 mt-14">
+      <article class="card reveal">
+        <div class="icon-wrap">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2a1a14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+        </div>
+        <h3 class="text-2xl font-extrabold">Endlessly curious</h3>
+        <p class="mt-2 opacity-80">Fenn's eyes follow whatever you do. Wiggle your cursor and watch them track every move.</p>
+      </article>
+      <article class="card reveal" style="transition-delay:.1s">
+        <div class="icon-wrap">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2a1a14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>
+        </div>
+        <h3 class="text-2xl font-extrabold">Super friendly</h3>
+        <p class="mt-2 opacity-80">Type your name, say hello, and Fenn will wave back with a cheerful message just for you.</p>
+      </article>
+      <article class="card reveal" style="transition-delay:.2s">
+        <div class="icon-wrap">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2a1a14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
+        </div>
+        <h3 class="text-2xl font-extrabold">Full of surprises</h3>
+        <p class="mt-2 opacity-80">Click Fenn for a bouncy jump, a shower of sparkles and a brand-new coat of color.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="play" class="mx-auto max-w-5xl px-6 md:px-12 pb-20">
+    <div class="reveal rounded-[2rem] p-8 md:p-12" style="background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.14)">
+      <h2 class="text-3xl md:text-4xl font-extrabold">How to play with Fenn</h2>
+      <ol class="grid md:grid-cols-3 gap-6 mt-8">
+        <li class="flex gap-4"><span class="display shrink-0 w-12 h-12 rounded-full grid place-items-center font-extrabold text-xl" style="background:var(--fur); color:#2a1a14">1</span><span><b class="block text-lg">Move around</b><span class="opacity-80">Fenn's eyes and head turn to follow your pointer.</span></span></li>
+        <li class="flex gap-4"><span class="display shrink-0 w-12 h-12 rounded-full grid place-items-center font-extrabold text-xl" style="background:var(--fur); color:#2a1a14">2</span><span><b class="block text-lg">Click Fenn</b><span class="opacity-80">Jump! Sparkles! A new fur color every time.</span></span></li>
+        <li class="flex gap-4"><span class="display shrink-0 w-12 h-12 rounded-full grid place-items-center font-extrabold text-xl" style="background:var(--fur); color:#2a1a14">3</span><span><b class="block text-lg">Say hello</b><span class="opacity-80">Press the big button and Fenn will chat back.</span></span></li>
+      </ol>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <button class="btn btn-primary" id="topHello" type="button">Make Fenn say hi</button>
+        <a class="btn btn-ghost" href="#top">Back to Fenn</a>
+      </div>
+    </div>
+  </section>
+
+  <footer id="forest" class="text-center px-6 pb-12 pt-4 opacity-70 text-sm font-bold">
+    Drawn entirely with inline SVG &middot; Made with curiosity in the forest &middot; Fenn &amp; Friends
+  </footer>
+</main>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const root = document.documentElement;
+  const fox = $('#fox'), stage = $('#stage'), bubble = $('#bubble'), bubbleText = $('#bubbleText');
+  const jumper = $('#jumper'), shadow = $('#shadow');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Palettes ---------- */
+  const palettes = [
+    {name:'Sunset orange', fur:'#ff8a3d', furD:'#e0661f', cream:'#fff1dc'},
+    {name:'Arctic blue',   fur:'#7cc4ff', furD:'#4a96e0', cream:'#f4fbff'},
+    {name:'Grape purple',  fur:'#b58cff', furD:'#8a5ce0', cream:'#f6efff'},
+    {name:'Minty green',   fur:'#5fe3b0', furD:'#2fb887', cream:'#effff8'},
+    {name:'Bubblegum pink',fur:'#ff7eb6', furD:'#e0508f', cream:'#fff0f6'}
+  ];
+  let pi = 0;
+  const swatchBox = $('#swatches');
+  palettes.forEach((p,i)=>{
+    const b = document.createElement('button');
+    b.type='button'; b.className='swatch'; b.style.background=p.fur; b.title=p.name; b.setAttribute('aria-label',p.name);
+    b.addEventListener('click',()=>{ setPalette(i); sparkle(10); say(['Ooh, '+p.name+'! Fancy!','New coat, who dis?','I feel brand new!'][Math.floor(Math.random()*3)]); });
+    swatchBox.appendChild(b);
+  });
+  function setPalette(i){
+    pi = i; const p = palettes[i];
+    root.style.setProperty('--fur',p.fur); root.style.setProperty('--fur-d',p.furD); root.style.setProperty('--cream',p.cream);
+    [...swatchBox.children].forEach((b,k)=>b.classList.toggle('active',k===i));
+  }
+  setPalette(0);
+
+  /* ---------- Speech bubble ---------- */
+  let typeTimer, hideTimer;
+  function say(text, hold=3800){
+    clearInterval(typeTimer); clearTimeout(hideTimer);
+    const vis = document.createElement('span'), rest = document.createElement('span');
+    rest.style.opacity = '0';
+    bubbleText.replaceChildren(vis, rest);
+    bubble.classList.add('show');
+    let i = 0;
+    fox.classList.add('talking');
+    typeTimer = setInterval(()=>{
+      i++;
+      vis.textContent = text.slice(0,i);
+      rest.textContent = text.slice(i);
+      if(i >= text.length){
+        clearInterval(typeTimer);
+        fox.classList.remove('talking');
+        hideTimer = setTimeout(()=>bubble.classList.remove('show'), hold);
+      }
+    }, 28);
+  }
+
+  /* ---------- Actions ---------- */
+  let waveTimer;
+  function wave(ms=2400){
+    fox.classList.add('waving'); clearTimeout(waveTimer);
+    waveTimer = setTimeout(()=>fox.classList.remove('waving'), ms);
+  }
+
+  function jump(){
+    if(reduceMotion) return;
+    jumper.animate([
+      {transform:'translateY(0) scale(1,1)'},
+      {transform:'translateY(0) scale(1.09,.88)', offset:.14},
+      {transform:'translateY(-120px) scale(.94,1.08)', offset:.48},
+      {transform:'translateY(0) scale(1.1,.87)', offset:.8},
+      {transform:'translateY(-9px) scale(.98,1.03)', offset:.9},
+      {transform:'translateY(0) scale(1,1)'}
+    ], {duration:950, easing:'ease-out'});
+    shadow.animate([
+      {transform:'scale(1)', opacity:.28},
+      {transform:'scale(1)', opacity:.28, offset:.14},
+      {transform:'scale(.6)', opacity:.12, offset:.48},
+      {transform:'scale(1.05)', opacity:.3, offset:.8},
+      {transform:'scale(1)', opacity:.28}
+    ], {duration:950, easing:'ease-out'});
+  }
+
+  function sparkle(n=14){
+    if(reduceMotion) return;
+    const colors = ['#ffd166','#ffffff','#ff9ec4','#9bf6ff', palettes[pi].fur];
+    for(let i=0;i<n;i++){
+      const s = document.createElement('span');
+      s.className = 'spark';
+      const c = colors[Math.floor(Math.random()*colors.length)];
+      s.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 0 L15 9 L24 12 L15 15 L12 24 L9 15 L0 12 L9 9Z" fill="${c}"/></svg>`;
+      stage.appendChild(s);
+      const a = Math.random()*Math.PI*2, d = 90 + Math.random()*140;
+      const dx = Math.cos(a)*d, dy = Math.sin(a)*d*0.8 - 50;
+      const sc = .6 + Math.random()*1.1;
+      const anim = s.animate([
+        {transform:'translate(-50%,-50%) scale(0) rotate(0)', opacity:1},
+        {transform:`translate(calc(-50% + ${dx*.7}px), calc(-50% + ${dy*.7}px)) scale(${sc}) rotate(120deg)`, opacity:1, offset:.5},
+        {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy+40}px)) scale(0) rotate(260deg)`, opacity:0}
+      ], {duration:800 + Math.random()*500, easing:'cubic-bezier(.2,.8,.3,1)'});
+      anim.onfinish = ()=>s.remove();
+    }
+  }
+
+  const clickLines = [
+    'Whee! Again, again!', 'Ta-da! New look!', 'Hehe, that tickles!',
+    'Boing! Did you see that?', 'I can jump so high!', 'Ooh, sparkly!'
+  ];
+  function poke(){
+    jump(); sparkle(16);
+    setPalette((pi+1) % palettes.length);
+    wave(1600);
+    say(clickLines[Math.floor(Math.random()*clickLines.length)], 2600);
+    lastAction = Date.now();
+  }
+  fox.addEventListener('click', poke);
+  fox.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); poke(); }});
+
+  let hi = 0;
+  function sayHello(){
+    const raw = $('#nameInput').value.trim();
+    const n = raw ? raw : '';
+    const lines = [
+      n ? `Hello, ${n}! I'm Fenn. Wanna explore the forest together?` : `Hello, friend! I'm Fenn. Wanna explore the forest together?`,
+      n ? `Hi hi, ${n}! So happy you stopped by!` : `Hi hi! So happy you stopped by!`,
+      n ? `${n}! What a lovely name. Let's go find some fireflies!` : `Psst, the fireflies are out tonight. Let's go find them!`,
+      n ? `Welcome, ${n}! I saved you the best spot by the pines.` : `Welcome! I saved you the best spot by the pines.`
+    ];
+    wave(3200); sparkle(8);
+    if(!reduceMotion) jumper.animate([{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],{duration:420,easing:'ease-out'});
+    say(lines[hi++ % lines.length], 3600);
+    lastAction = Date.now();
+  }
+  $('#helloForm').addEventListener('submit', e=>{ e.preventDefault(); sayHello(); });
+  $('#navHello').addEventListener('click', ()=>{ window.scrollTo({top:0,behavior:'smooth'}); setTimeout(sayHello, 300); });
+  $('#topHello').addEventListener('click', ()=>{ window.scrollTo({top:0,behavior:'smooth'}); setTimeout(sayHello, 600); });
+
+  /* ---------- Eye tracking + head follow ---------- */
+  let mx = innerWidth*0.35, my = innerHeight*0.5, hasPointer = false;
+  addEventListener('pointermove', e=>{ mx=e.clientX; my=e.clientY; hasPointer=true; });
+  addEventListener('pointerdown', e=>{ mx=e.clientX; my=e.clientY; hasPointer=true; });
+  document.addEventListener('mouseleave', ()=>{ hasPointer=false; });
+
+  const eyes = [
+    {sc:$('#scL'), pu:$('#pupL'), x:0, y:0},
+    {sc:$('#scR'), pu:$('#pupR'), x:0, y:0}
+  ];
+  const lookHead = $('#lookHead');
+  let hx = 0, hy = 0;
+  const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+
+  function loop(){
+    const fr = fox.getBoundingClientRect();
+    const hcx = fr.left + fr.width*(210/430), hcy = fr.top + fr.height*(200/440);
+    let tnx = 0, tny = 0;
+    if(hasPointer){
+      tnx = clamp((mx-hcx)/420,-1,1);
+      tny = clamp((my-hcy)/320,-1,1);
+    }
+    hx += (tnx-hx)*0.08; hy += (tny-hy)*0.08;
+    lookHead.setAttribute('transform', `translate(${(hx*7).toFixed(2)} ${(hy*4).toFixed(2)}) rotate(${(hx*3.5).toFixed(2)} 200 285)`);
+
+    for(const e of eyes){
+      const r = e.sc.getBoundingClientRect();
+      const cx = r.left + r.width/2, cy = r.top + r.height/2;
+      let tx = 0, ty = 0;
+      if(hasPointer){
+        const dx = mx-cx, dy = my-cy, d = Math.hypot(dx,dy) || 1;
+        const k = Math.min(d/160,1);
+        tx = dx/d*7*k; ty = dy/d*8*k;
+      }
+      e.x += (tx-e.x)*0.18; e.y += (ty-e.y)*0.18;
+      e.pu.setAttribute('transform', `translate(${e.x.toFixed(2)} ${e.y.toFixed(2)})`);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* ---------- Scene generation: stars + fireflies ---------- */
+  (function makeStars(){
+    const svg = $('#stars'); let out = '';
+    for(let i=0;i<90;i++){
+      const x = Math.random()*1000, y = Math.random()*340, r = Math.random()*1.8+.5;
+      const d = (Math.random()*3).toFixed(2), dur = (2+Math.random()*3).toFixed(2);
+      if(i%9===0){
+        const s = 6+Math.random()*6;
+        out += `<path class="star" style="animation-delay:${d}s;animation-duration:${dur}s" transform="translate(${x} ${y})" d="M0 ${-s} L${s*.28} ${-s*.28} L${s} 0 L${s*.28} ${s*.28} L0 ${s} L${-s*.28} ${s*.28} L${-s} 0 L${-s*.28} ${-s*.28}Z" fill="#fff6c9"/>`;
+      } else {
+        out += `<circle class="star" style="animation-delay:${d}s;animation-duration:${dur}s" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`;
+      }
+    }
+    svg.innerHTML = out;
+  })();
+
+  (function makeFireflies(){
+    const box = $('#fireflies');
+    for(let i=0;i<18;i++){
+      const f = document.createElement('i');
+      f.className = 'firefly';
+      f.style.left = (Math.random()*96+2)+'%';
+      f.style.top = (48+Math.random()*42)+'%';
+      const r = ()=> (Math.random()*80-40)+'px';
+      f.style.setProperty('--x1',r()); f.style.setProperty('--y1',r());
+      f.style.setProperty('--x2',r()); f.style.setProperty('--y2',r());
+      f.style.setProperty('--x3',r()); f.style.setProperty('--y3',r());
+      f.style.setProperty('--d',(7+Math.random()*8)+'s');
+      f.style.animationDelay = (-Math.random()*8)+'s, '+(-Math.random()*3)+'s';
+      box.appendChild(f);
+    }
+  })();
+
+  /* ---------- Scroll reveal ---------- */
+  const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- Intro + idle behaviour ---------- */
+  let lastAction = Date.now();
+  setTimeout(()=>{ wave(2600); say("Psst! Over here. Click me!", 3200); }, 1100);
+  setInterval(()=>{
+    if(document.hidden) return;
+    if(Date.now()-lastAction > 12000 && scrollY < 300){
+      const idle = ['Hmm, what is over there?','La la laaa...','Don\'t be shy, say hello!','I wonder what\'s for lunch.'];
+      wave(1800); say(idle[Math.floor(Math.random()*idle.length)], 2600);
+      lastAction = Date.now();
+    }
+  }, 4000);
+})();
+</script>
+</body>
+</html>
