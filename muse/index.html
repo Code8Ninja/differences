@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nova — Your Cosmic Buddy | Interactive Robot Friend</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bot-body:#FF7BAC;
+    --bot-dark:#E85D8E;
+    --bot-belly:#FFF1F5;
+    --bot-cheek:#FF5C8A;
+    --bot-glow:#FFD93D;
+    --bot-accent:#7DD3FC;
+    --bounce-dur:2.6s;
+  }
+  html,body{ background:#060A26; }
+  body{ font-family:'Plus Jakarta Sans', system-ui, sans-serif; overflow-x:hidden; }
+  .font-display{ font-family:'Baloo 2', system-ui, sans-serif; }
+  .text-stroke{ -webkit-text-stroke:1px rgba(255,255,255,.25); }
+
+  /* Aurora blobs */
+  .aurora{ position:fixed; border-radius:9999px; filter:blur(110px); opacity:.55; pointer-events:none; z-index:0; }
+  .aurora-1{ width:640px; height:640px; left:-160px; top:-160px; background:radial-gradient(circle at 30% 30%, #FF6B9D, #7C3AED 60%, transparent 70%); animation:drift1 14s ease-in-out infinite alternate; }
+  .aurora-2{ width:560px; height:560px; right:-140px; top:10%; background:radial-gradient(circle at 60% 40%, #22D3EE, #3B82F6 55%, transparent 70%); animation:drift2 18s ease-in-out infinite alternate; }
+  .aurora-3{ width:520px; height:520px; left:30%; bottom:-220px; background:radial-gradient(circle at 50% 50%, #F59E0B, #EC4899 60%, transparent 70%); opacity:.35; animation:drift1 20s ease-in-out infinite alternate-reverse; }
+  @keyframes drift1{ from{ transform:translate(0,0) scale(1);} to{ transform:translate(60px,40px) scale(1.12);} }
+  @keyframes drift2{ from{ transform:translate(0,0) scale(1.05);} to{ transform:translate(-50px,60px) scale(.95);} }
+
+  /* Stars */
+  .star{ position:absolute; border-radius:9999px; background:white; animation:twinkle var(--tw,3s) ease-in-out infinite; }
+  @keyframes twinkle{ 0%,100%{ opacity:.15; transform:scale(.7);} 50%{ opacity:1; transform:scale(1.15);} }
+
+  .glass{ background:rgba(255,255,255,.07); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.14); }
+  .glass-strong{ background:linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.06)); backdrop-filter:blur(22px); border:1px solid rgba(255,255,255,.18); }
+
+  .grid-bg{
+    background-image:linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 40%, black 30%, transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 40%, black 30%, transparent 75%);
+  }
+
+  /* Robot idle animations */
+  #nova-bob{ animation:bob var(--bounce-dur) ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-16px);} }
+  #nova-shadow{ animation:shadowPulse var(--bounce-dur) ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+  @keyframes shadowPulse{ 0%,100%{ transform:scaleX(1); opacity:.35;} 50%{ transform:scaleX(.78); opacity:.2;} }
+
+  .eye-blink{ animation:blink 4.2s infinite; transform-box:fill-box; transform-origin:center; }
+  .eye-blink.right{ animation-delay:.05s; }
+  @keyframes blink{ 0%, 92%, 100%{ transform:scaleY(1);} 94%, 96%{ transform:scaleY(.06);} 95%{ transform:scaleY(.06);} }
+
+  #arm-wave{ animation:waveIdle 2.2s ease-in-out infinite; transform-box:fill-box; transform-origin:50% 88%; }
+  @keyframes waveIdle{ 0%,100%{ transform:rotate(-8deg);} 50%{ transform:rotate(14deg);} }
+  #arm-left{ animation:swayLeft var(--bounce-dur) ease-in-out infinite; transform-box:fill-box; transform-origin:50% 10%; }
+  @keyframes swayLeft{ 0%,100%{ transform:rotate(6deg);} 50%{ transform:rotate(-6deg);} }
+
+  #antenna-glow{ animation:antennaPulse 1.8s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+  @keyframes antennaPulse{ 0%,100%{ transform:scale(1); opacity:.9;} 50%{ transform:scale(1.35); opacity:.4;} }
+  #antenna-ball{ animation:ballGlow 1.8s ease-in-out infinite; }
+  @keyframes ballGlow{ 0%,100%{ filter:drop-shadow(0 0 10px #FFE55C);} 50%{ filter:drop-shadow(0 0 22px #FFE55C) drop-shadow(0 0 8px #FF9EC7);} }
+
+  .eq-bar{ animation:eq .9s ease-in-out infinite; transform-box:fill-box; transform-origin:bottom; }
+  .eq-bar:nth-child(2){ animation-delay:.15s; } .eq-bar:nth-child(3){ animation-delay:.3s; } .eq-bar:nth-child(4){ animation-delay:.45s; }
+  @keyframes eq{ 0%,100%{ transform:scaleY(.4);} 50%{ transform:scaleY(1);} }
+
+  .float-slow{ animation:floatY 5s ease-in-out infinite; }
+  .float-slower{ animation:floatY 7.5s ease-in-out infinite; }
+  @keyframes floatY{ 0%,100%{ transform:translateY(0) rotate(0deg);} 50%{ transform:translateY(-18px) rotate(2deg);} }
+
+  .spin-slow{ animation:spin 22s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+
+  .marquee-track{ animation:marquee 22s linear infinite; }
+  @keyframes marquee{ to{ transform:translateX(-50%);} }
+
+  .bubble-pop{ transform-origin:bottom center; }
+  .waving-big{ animation:waveBig .6s ease-in-out 4 !important; }
+  @keyframes waveBig{ 0%,100%{ transform:rotate(-18deg);} 50%{ transform:rotate(32deg);} }
+
+  .zzz{ animation:zzzFloat 2.4s ease-in-out infinite; }
+  @keyframes zzzFloat{ 0%{ transform:translateY(0) scale(.8); opacity:0;} 20%{ opacity:1;} 100%{ transform:translateY(-46px) scale(1.25); opacity:0;} }
+
+  .cursor-glow{ position:fixed; width:520px; height:520px; border-radius:9999px; pointer-events:none; z-index:1;
+    background:radial-gradient(circle, rgba(255,107,157,.18), rgba(125,211,252,.08), transparent 65%);
+    transform:translate(-50%,-50%); left:50%; top:30%; filter:blur(10px); }
+
+  .btn-shine{ position:relative; overflow:hidden; }
+  .btn-shine::after{ content:''; position:absolute; top:0; left:-80%; width:60%; height:100%; transform:skewX(-20deg);
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation:shine 3.2s ease-in-out infinite; }
+  @keyframes shine{ 0%{ left:-80%;} 55%,100%{ left:130%;} }
+
+  . confetti-dot{ position:absolute; border-radius:9999px; pointer-events:none; }
+
+  input[type="range"]{ -webkit-appearance:none; appearance:none; height:8px; border-radius:9999px; background:linear-gradient(90deg,#FF6B9D,#FFD93D,#22D3EE); outline:none; }
+  input[type="range"]::-webkit-slider-thumb{ -webkit-appearance:none; width:22px; height:22px; border-radius:9999px; background:white; border:4px solid #FF6B9D; cursor:pointer; box-shadow:0 4px 14px rgba(255,107,157,.6); }
+  input[type="range"]::-moz-range-thumb{ width:22px; height:22px; border-radius:9999px; background:white; border:4px solid #FF6B9D; cursor:pointer; }
+
+  .card-hover{ transition:transform .35s cubic-bezier(.34,1.56,.64,1), border-color .3s, background .3s; }
+  .card-hover:hover{ transform:translateY(-6px) scale(1.01); border-color:rgba(255,255,255,.35); }
+
+  .swatch{ transition:transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
+  .swatch:hover{ transform:scale(1.15) rotate(-4deg); }
+  .swatch.active{ transform:scale(1.15); box-shadow:0 0 0 3px white, 0 8px 24px rgba(0,0,0,.4); }
+
+  .mood-btn.active{ background:white !important; color:#0B102E !important; border-color:white !important; }
+
+  #speech-bubble{ transition:opacity .35s, transform .35s cubic-bezier(.34,1.56,.64,1); }
+  .typing-caret::after{ content:'▍'; animation:caret 0.8s steps(1) infinite; color:#FF6B9D; }
+  @keyframes caret{ 50%{ opacity:0;} }
+
+  ::selection{ background:#FF6B9D; color:white; }
+  ::-webkit-scrollbar{ width:10px; } ::-webkit-scrollbar-track{ background:#0B102E; } ::-webkit-scrollbar-thumb{ background:linear-gradient(#FF6B9D,#7C3AED); border-radius:9999px; }
+</style>
+</head>
+<body class="text-white antialiased min-h-screen relative">
+
+<!-- ambient -->
+<div class="aurora aurora-1"></div>
+<div class="aurora aurora-2"></div>
+<div class="aurora aurora-3"></div>
+<div id="star-field" class="fixed inset-0 z-0 pointer-events-none overflow-hidden"></div>
+<div class="fixed inset-0 z-0 pointer-events-none grid-bg"></div>
+<div id="cursor-glow" class="cursor-glow hidden md:block"></div>
+
+<!-- NAV -->
+<nav class="fixed top-0 left-0 right-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
+    <div class="glass rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between shadow-2xl shadow-black/30">
+      <a href="#top" class="flex items-center gap-3 group">
+        <span class="w-10 h-10 rounded-xl grid place-items-center bg-gradient-to-br from-pink-500 via-fuchsia-500 to-indigo-500 shadow-lg shadow-pink-500/30 group-hover:rotate-12 transition-transform">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <rect x="6" y="9" width="20" height="16" rx="7" fill="white"/>
+            <circle cx="13" cy="16.5" r="2.6" fill="#0B102E"/><circle cx="19" cy="16.5" r="2.6" fill="#0B102E"/>
+            <circle cx="13.8" cy="15.7" r=".8" fill="white"/><circle cx="19.8" cy="15.7" r=".8" fill="white"/>
+            <path d="M13.5 20.5 Q16 22.5 18.5 20.5" stroke="#FF5C8A" stroke-width="1.8" stroke-linecap="round"/>
+            <line x1="16" y1="9" x2="16" y2="4.5" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="16" cy="3.5" r="2.2" fill="#FFD93D"/>
+          </svg>
+        </span>
+        <span class="leading-none">
+          <span class="font-display font-800 font-extrabold text-lg tracking-tight block">NOVA BUDDY</span>
+          <span class="text-[11px] uppercase tracking-[0.22em] text-white/60 font-semibold">cosmic companion v2.0</span>
+        </span>
+      </a>
+      <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-white/70">
+        <a href="#features" class="hover:text-white transition-colors">Features</a>
+        <a href="#lab" class="hover:text-white transition-colors">Play Lab</a>
+        <a href="#colors" class="hover:text-white transition-colors">Styles</a>
+        <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="sound-toggle" class="w-10 h-10 rounded-xl glass grid place-items-center hover:bg-white/15 transition-colors" title="Toggle sound">
+          <svg id="sound-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg id="sound-icon-off" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button onclick="sayHello(true)" class="btn-shine hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-orange-400 hover:from-pink-400 hover:to-orange-300 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-pink-500/30 transition-all hover:scale-105 active:scale-95">
+          Say Hello
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header id="top" class="relative z-10 pt-32 pb-10 px-4 sm:px-6">
+  <div class="max-w-7xl mx-auto grid lg:grid-cols-[1.05fr_.95fr] gap-10 lg:gap-6 items-center">
+
+    <!-- Left copy -->
+    <div class="text-center lg:text-left">
+      <div class="inline-flex items-center gap-2 glass rounded-full pl-2 pr-4 py-1.5 text-xs font-bold tracking-wide mb-6">
+        <span class="bg-gradient-to-r from-emerald-400 to-cyan-400 text-[#06281c] px-2.5 py-1 rounded-full flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#06281c] animate-ping"></span> LIVE
+        </span>
+        <span class="text-white/80">Interactive cartoon companion • blinks, breathes & waves</span>
+      </div>
+
+      <h1 class="font-display font-extrabold tracking-tight leading-[0.95] text-5xl sm:text-6xl xl:text-7xl">
+        Meet <span class="bg-gradient-to-r from-pink-400 via-amber-300 to-cyan-300 bg-clip-text text-transparent">Nova,</span><br>
+        the little robot<br>
+        with a <span class="relative inline-block">big heart
+          <svg class="absolute -bottom-2 left-0 w-full" height="12" viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M2 9 Q 50 2 100 7 T 198 5" stroke="#FF6B9D" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+        </span>
+      </h1>
+
+      <p class="mt-6 text-white/70 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
+        A hand-drawn SVG space explorer who <span class="text-white font-semibold">follows your cursor</span>, blows kisses when you click, and never stops wiggling. No images. No files. Just pure code cuteness.
+      </p>
+
+      <div class="mt-8 flex flex-col sm:flex-row items-center gap-3 justify-center lg:justify-start">
+        <button onclick="sayHello(true)" class="btn-shine w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-pink-500 via-rose-500 to-orange-400 hover:brightness-110 text-white font-display font-bold text-lg px-8 py-4 rounded-2xl shadow-xl shadow-pink-500/40 transition-all hover:scale-105 active:scale-95">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C14.9 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.3 12 21 12 21z" opacity="0"/><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          Say Hello
+        </button>
+        <button onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 glass-strong font-bold px-8 py-4 rounded-2xl hover:bg-white/20 transition-all hover:scale-105 active:scale-95">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/></svg>
+          Open Play Lab
+        </button>
+      </div>
+
+      <!-- mini stats + colors -->
+      <div class="mt-8 flex flex-wrap items-center gap-4 justify-center lg:justify-start">
+        <div class="flex -space-x-3">
+          <span class="w-10 h-10 rounded-full ring-2 ring-[#0B102E] grid place-items-center font-display font-bold text-sm" style="background:#FF7BAC">N</span>
+          <span class="w-10 h-10 rounded-full ring-2 ring-[#0B102E] grid place-items-center font-display font-bold text-sm" style="background:#38BDF8">Z</span>
+          <span class="w-10 h-10 rounded-full ring-2 ring-[#0B102E] grid place-items-center font-display font-bold text-sm" style="background:#A78BFA">P</span>
+          <span class="w-10 h-10 rounded-full ring-2 ring-[#0B102E] bg-white text-[#0B102E] grid place-items-center font-display font-bold text-xs">12k</span>
+        </div>
+        <div class="text-sm text-white/60"><span class="text-amber-300 tracking-tight">★★★★★</span> <span class="font-bold text-white">4.9</span> loved by 12,400 explorers</div>
+      </div>
+
+      <div id="colors" class="mt-6 flex items-center gap-3 justify-center lg:justify-start">
+        <span class="text-xs font-bold uppercase tracking-[0.18em] text-white/50">Suit color:</span>
+        <div class="flex gap-2.5">
+          <button data-theme="bubblegum" class="swatch active w-9 h-9 rounded-full" style="background:linear-gradient(135deg,#FF7BAC,#FF3D7F)" aria-label="Bubblegum"></button>
+          <button data-theme="mint" class="swatch w-9 h-9 rounded-full" style="background:linear-gradient(135deg,#6EE7B7,#10B981)" aria-label="Mint"></button>
+          <button data-theme="sky" class="swatch w-9 h-9 rounded-full" style="background:linear-gradient(135deg,#7DD3FC,#3B82F6)" aria-label="Sky"></button>
+          <button data-theme="sunny" class="swatch w-9 h-9 rounded-full" style="background:linear-gradient(135deg,#FDE68A,#F59E0B)" aria-label="Sunny"></button>
+          <button data-theme="grape" class="swatch w-9 h-9 rounded-full" style="background:linear-gradient(135deg,#C4B5FD,#7C3AED)" aria-label="Grape"></button>
+        </div>
+        <span id="theme-name" class="text-xs font-bold text-pink-300 bg-pink-500/15 border border-pink-400/30 px-2.5 py-1 rounded-full">Bubblegum</span>
+      </div>
+    </div>
+
+    <!-- Right stage -->
+    <div class="relative mx-auto w-full max-w-[560px]">
+      <!-- glow behind -->
+      <div class="absolute inset-6 rounded-[2.5rem] bg-gradient-to-br from-pink-500/30 via-fuchsia-500/20 to-cyan-400/30 blur-2xl"></div>
+
+      <div id="stage" class="relative glass-strong rounded-[2rem] p-4 sm:p-6 overflow-hidden shadow-2xl shadow-black/40">
+        <!-- stage top bar -->
+        <div class="flex items-center justify-between mb-2 px-1">
+          <div class="flex gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-rose-400"></span><span class="w-3 h-3 rounded-full bg-amber-300"></span><span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-bold tracking-widest text-white/60 uppercase">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> nova.exe — feeling <span id="mood-label" class="text-pink-300">happy</span>
+          </div>
+          <div class="text-[11px] font-bold text-white/40">◐ ◑</div>
+        </div>
+
+        <!-- scene -->
+        <div id="scene" class="relative rounded-3xl overflow-hidden cursor-pointer select-none" style="background: radial-gradient(120% 90% at 50% 0%, #2B1B6B 0%, #171245 45%, #0B0F38 100%);" title="Click Nova!">
+          <!-- orbit ring -->
+          <div class="absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 w-[130%] aspect-square rounded-full border border-dashed border-white/15 spin-slow pointer-events-none"></div>
+          <div class="absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 w-[105%] aspect-square rounded-full border border-white/10 pointer-events-none"></div>
+
+          <!-- planets (inline SVG background elements) -->
+          <svg class="absolute top-4 left-4 w-20 float-slow" viewBox="0 0 100 100" fill="none">
+            <circle cx="38" cy="42" r="22" fill="#7DD3FC"/><circle cx="32" cy="36" r="6" fill="#BAE6FD" opacity=".9"/><circle cx="46" cy="50" r="4" fill="#0284C7" opacity=".35"/>
+            <ellipse cx="42" cy="46" rx="36" ry="10" stroke="#FDE68A" stroke-width="5" fill="none" transform="rotate(-18 42 46)"/>
+          </svg>
+          <svg class="absolute top-8 right-6 w-12 float-slower" viewBox="0 0 60 60"><circle cx="30" cy="30" r="16" fill="#F472B6"/><circle cx="25" cy="25" r="5" fill="#FBCFE7"/></svg>
+          <div class="absolute bottom-6 left-6 flex gap-1.5 items-end opacity-90">
+            <svg width="54" height="46" viewBox="0 0 54 46"><path d="M2 44 Q 14 6 27 22 Q 40 38 52 12 L52 44 Z" fill="#10B981"/><circle cx="18" cy="26" r="2.4" fill="#065F46"/><circle cx="34" cy="28" r="2.4" fill="#065F46"/></svg>
+            <svg width="40" height="34" viewBox="0 0 54 46"><path d="M2 44 Q 14 6 27 22 Q 40 38 52 12 L52 44 Z" fill="#34D399"/></svg>
+          </div>
+          <svg class="absolute bottom-8 right-8 w-24 opacity-90" viewBox="0 0 120 40"><g fill="white" opacity=".9"><ellipse cx="20" cy="26" rx="18" ry="10"/><ellipse cx="42" cy="22" rx="20" ry="12"/><ellipse cx="64" cy="26" rx="16" ry="9"/></g></svg>
+
+          <!-- speech bubble -->
+          <div id="speech-bubble" class="bubble-pop absolute top-3 left-1/2 -translate-x-1/2 z-20 opacity-0 scale-75 pointer-events-none w-max max-w-[86%]">
+            <div class="bg-white text-[#151A3D] font-bold text-sm sm:text-[15px] px-5 py-3 rounded-2xl rounded-bl-md shadow-xl shadow-black/30 border-2 border-pink-200">
+              <span id="bubble-text" class="typing-caret">Hi hi! I'm Nova!</span>
+            </div>
+          </div>
+
+          <!-- Zzz -->
+          <div id="zzz-layer" class="absolute top-10 right-[22%] z-20 pointer-events-none hidden">
+            <span class="zzz font-display font-extrabold text-2xl text-sky-200 absolute" style="animation-delay:0s">Z</span>
+            <span class="zzz font-display font-extrabold text-3xl text-sky-100 absolute left-5 -top-2" style="animation-delay:.4s">z</span>
+            <span class="zzz font-display font-extrabold text-4xl text-white absolute left-10 -top-4" style="animation-delay:.8s">Z</span>
+          </div>
+
+          <!-- burst layer -->
+          <div id="burst-layer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+          <!-- NOVA SVG -->
+          <div class="relative pt-14 pb-2 px-6">
+            <svg id="nova-svg" viewBox="0 0 420 480" class="w-full h-auto max-h-[460px] mx-auto overflow-visible" role="img" aria-label="Nova the cute robot">
+              <defs>
+                <radialGradient id="faceGlow" cx="50%" cy="35%" r="75%">
+                  <stop offset="0%" stop-color="#2A3370"/><stop offset="100%" stop-color="#11153A"/>
+                </radialGradient>
+                <linearGradient id="bodyShine" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="white" stop-opacity=".55"/><stop offset="22%" stop-color="white" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFF7AD"/><stop offset="100%" stop-color="#FFB800"/>
+                </linearGradient>
+              </defs>
+
+              <!-- ground shadow -->
+              <ellipse id="nova-shadow" cx="210" cy="442" rx="105" ry="18" fill="#020617" opacity=".35"/>
+
+              <!-- platform -->
+              <ellipse cx="210" cy="436" rx="132" ry="22" fill="none" stroke="#7DD3FC" stroke-opacity=".35" stroke-width="2" stroke-dasharray="8 8"/>
+              <ellipse cx="210" cy="436" rx="132" ry="22" fill="#7DD3FC" opacity=".08"/>
+
+              <g id="nova-bob">
+                <g id="nova-tilt">
+                  <g id="nova-squash">
+                    <!-- legs -->
+                    <g id="legs">
+                      <rect x="154" y="362" width="38" height="58" rx="18" fill="var(--bot-dark)" stroke="#1E1B4B" stroke-width="5"/>
+                      <rect x="228" y="362" width="38" height="58" rx="18" fill="var(--bot-dark)" stroke="#1E1B4B" stroke-width="5"/>
+                      <ellipse cx="173" cy="424" rx="30" ry="14" fill="#1E1B4B"/>
+                      <ellipse cx="173" cy="420" rx="30" ry="12" fill="var(--bot-belly)" stroke="#1E1B4B" stroke-width="4"/>
+                      <ellipse cx="247" cy="424" rx="30" ry="14" fill="#1E1B4B"/>
+                      <ellipse cx="247" cy="420" rx="30" ry="12" fill="var(--bot-belly)" stroke="#1E1B4B" stroke-width="4"/>
+                      <circle cx="173" cy="418" r="4" fill="#FF5C8A"/><circle cx="247" cy="418" r="4" fill="#38BDF8"/>
+                    </g>
+
+                    <!-- left arm (down) -->
+                    <g id="arm-left">
+                      <rect x="66" y="256" width="36" height="96" rx="18" fill="var(--bot-body)" stroke="#1E1B4B" stroke-width="5"/>
+                      <circle cx="84" cy="362" r="26" fill="var(--bot-belly)" stroke="#1E1B4B" stroke-width="5"/>
+                      <circle cx="76" cy="358" r="4" fill="#1E1B4B" opacity=".25"/><circle cx="92" cy="358" r="4" fill="#1E1B4B" opacity=".25"/>
+                    </g>
+
+                    <!-- body -->
+                    <g id="body-main">
+                      <rect x="122" y="228" width="176" height="150" rx="52" fill="var(--bot-body)" stroke="#1E1B4B" stroke-width="6"/>
+                      <rect x="122" y="228" width="176" height="150" rx="52" fill="url(#bodyShine)"/>
+                      <ellipse cx="162" cy="262" rx="16" ry="26" fill="white" opacity=".35" transform="rotate(-12 162 262)"/>
+                      <!-- belly panel -->
+                      <rect x="148" y="266" width="124" height="86" rx="30" fill="var(--bot-belly)" stroke="#1E1B4B" stroke-width="5"/>
+                      <!-- equalizer -->
+                      <g fill="#FF5C8A">
+                        <rect class="eq-bar" x="176" y="292" width="10" height="28" rx="5"/>
+                        <rect class="eq-bar" x="192" y="286" width="10" height="34" rx="5" fill="#7C3AED"/>
+                        <rect class="eq-bar" x="208" y="290" width="10" height="30" rx="5" fill="#0EA5E9"/>
+                        <rect class="eq-bar" x="224" y="294" width="10" height="26" rx="5" fill="#F59E0B"/>
+                      </g>
+                      <circle cx="210" cy="332" r="8" fill="#10B981" stroke="#1E1B4B" stroke-width="3"/>
+                      <!-- side bolts -->
+                      <circle cx="134" cy="252" r="6" fill="#1E1B4B" opacity=".2"/><circle cx="286" cy="252" r="6" fill="#1E1B4B" opacity=".2"/>
+                    </g>
+
+                    <!-- right arm (raised waving) -->
+                    <g id="arm-wave">
+                      <rect x="318" y="158" width="36" height="118" rx="18" fill="var(--bot-body)" stroke="#1E1B4B" stroke-width="5"/>
+                      <rect x="318" y="158" width="36" height="118" rx="18" fill="url(#bodyShine)"/>
+                      <g id="wave-hand">
+                        <circle cx="336" cy="142" r="28" fill="var(--bot-belly)" stroke="#1E1B4B" stroke-width="5"/>
+                        <line x1="322" y1="126" x2="316" y2="112" stroke="#1E1B4B" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="336" y1="120" x2="336" y2="104" stroke="#1E1B4B" stroke-width="5" stroke-linecap="round"/>
+                        <line x1="350" y1="126" x2="356" y2="112" stroke="#1E1B4B" stroke-width="5" stroke-linecap="round"/>
+                      </g>
+                    </g>
+
+                    <!-- ears -->
+                    <rect x="66" y="122" width="34" height="58" rx="17" fill="var(--bot-dark)" stroke="#1E1B4B" stroke-width="5"/>
+                    <rect x="320" y="122" width="34" height="58" rx="17" fill="var(--bot-dark)" stroke="#1E1B4B" stroke-width="5"/>
+                    <circle cx="83" cy="151" r="8" fill="#7DD3FC" stroke="#1E1B4B" stroke-width="3"/>
+                    <circle cx="337" cy="151" r="8" fill="#7DD3FC" stroke="#1E1B4B" stroke-width="3"/>
+
+                    <!-- head -->
+                    <g id="nova-head">
+                      <rect x="92" y="66" width="236" height="168" rx="72" fill="var(--bot-body)" stroke="#1E1B4B" stroke-width="6"/>
+                      <rect x="92" y="66" width="236" height="168" rx="72" fill="url(#bodyShine)"/>
+                      <!-- antenna -->
+                      <line x1="210" y1="66" x2="210" y2="30" stroke="#1E1B4B" stroke-width="7" stroke-linecap="round"/>
+                      <circle id="antenna-glow" cx="210" cy="24" r="22" fill="#FFE55C" opacity=".35"/>
+                      <circle id="antenna-ball" cx="210" cy="24" r="14" fill="url(#goldGrad)" stroke="#1E1B4B" stroke-width="4"/>
+                      <circle cx="205" cy="19" r="4.5" fill="white"/>
+                      <!-- face screen -->
+                      <rect x="112" y="88" width="196" height="124" rx="46" fill="url(#faceGlow)" stroke="#1E1B4B" stroke-width="5"/>
+                      <rect x="124" y="98" width="60" height="12" rx="6" fill="white" opacity=".12"/>
+                      <!-- eyes -->
+                      <g id="eyes-anchor">
+                        <g class="eye-blink">
+                          <ellipse cx="166" cy="144" rx="27" ry="31" fill="white"/>
+                          <g class="pupil" data-cx="166" data-cy="148">
+                            <circle cx="166" cy="148" r="13.5" fill="#1B2150"/>
+                            <circle cx="170.5" cy="143.5" r="4.6" fill="white"/>
+                            <circle cx="162" cy="152" r="2.2" fill="#7DD3FC" opacity=".9"/>
+                          </g>
+                        </g>
+                        <g class="eye-blink right">
+                          <ellipse cx="254" cy="144" rx="27" ry="31" fill="white"/>
+                          <g class="pupil" data-cx="254" data-cy="148">
+                            <circle cx="254" cy="148" r="13.5" fill="#1B2150"/>
+                            <circle cx="258.5" cy="143.5" r="4.6" fill="white"/>
+                            <circle cx="250" cy="152" r="2.2" fill="#7DD3FC" opacity=".9"/>
+                          </g>
+                        </g>
+                      </g>
+                      <!-- cheeks -->
+                      <ellipse cx="136" cy="178" rx="15" ry="10" fill="var(--bot-cheek)" opacity=".85"/>
+                      <ellipse cx="284" cy="178" rx="15" ry="10" fill="var(--bot-cheek)" opacity=".85"/>
+                      <!-- mouth -->
+                      <path id="mouth" d="M 186 176 Q 210 196 234 176" stroke="white" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path id="tongue" d="M 202 189 Q 210 198 218 189 L 218 193 Q 210 202 202 193 Z" fill="#FF5C8A" opacity="0"/>
+                    </g>
+                  </g>
+                </g>
+              </g>
+
+              <!-- sparkles around robot -->
+              <g fill="#FFE55C" opacity=".95">
+                <path class="float-slow" d="M 62 84 l 3.2 7 7 3.2 -7 3.2 -3.2 7 -3.2 -7 -7 -3.2 7 -3.2 z"/>
+                <path class="float-slower" d="M 358 92 l 2.6 5.6 5.6 2.6 -5.6 2.6 -2.6 5.6 -2.6 -5.6 -5.6 -2.6 5.6 -2.6 z" fill="#7DD3FC"/>
+                <circle class="float-slow" cx="52" cy="250" r="4" fill="#FF7BAC"/>
+                <circle class="float-slower" cx="372" cy="270" r="5" fill="#A78BFA"/>
+              </g>
+            </svg>
+
+            <p class="text-center text-[12px] font-bold tracking-widest uppercase text-white/50 mt-1 pb-2">click nova for a surprise • move your mouse — she watches you</p>
+          </div>
+        </div>
+
+        <!-- stage footer: happiness + counters -->
+        <div class="mt-3 grid grid-cols-3 gap-3">
+          <div class="glass rounded-2xl px-3 py-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-white/50">Happiness</div>
+            <div class="h-2 mt-1.5 rounded-full bg-white/10 overflow-hidden"><div id="happy-bar" class="h-full w-[62%] rounded-full bg-gradient-to-r from-pink-400 to-amber-300 transition-all duration-700"></div></div>
+            <div id="happy-num" class="font-display font-extrabold text-sm mt-1">62%</div>
+          </div>
+          <div class="glass rounded-2xl px-3 py-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-white/50">Boops</div>
+            <div id="boop-count" class="font-display font-extrabold text-xl leading-none mt-1">0</div>
+          </div>
+          <div class="glass rounded-2xl px-3 py-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-white/50">Waves</div>
+            <div id="wave-count" class="font-display font-extrabold text-xl leading-none mt-1">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MARQUEE -->
+<div class="relative z-10 mt-6 border-y border-white/10 bg-white/[0.04] backdrop-blur overflow-hidden py-3.5">
+  <div class="marquee-track flex whitespace-nowrap gap-0 w-max font-display font-bold tracking-wide text-sm uppercase text-white/70">
+    <span class="flex gap-8 pr-8" id="marquee-a"></span>
+    <span class="flex gap-8 pr-8" id="marquee-b"></span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-6">
+  <div class="text-center max-w-2xl mx-auto">
+    <span class="inline-block text-xs font-bold uppercase tracking-[0.22em] text-cyan-300 bg-cyan-400/10 border border-cyan-300/20 px-4 py-1.5 rounded-full">Why everyone loves Nova</span>
+    <h2 class="font-display font-extrabold text-4xl sm:text-5xl mt-4 tracking-tight">Small robot, <span class="bg-gradient-to-r from-pink-400 to-amber-300 bg-clip-text text-transparent">huge personality</span></h2>
+    <p class="text-white/60 mt-3">Every blink, bob and wiggle is hand-coded with CSS keyframes + GSAP. Hover the cards — they bounce like Nova does.</p>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+    <div class="card-hover glass rounded-3xl p-6">
+      <span class="w-12 h-12 rounded-2xl grid place-items-center bg-gradient-to-br from-pink-500 to-rose-600 shadow-lg shadow-pink-500/30 mb-4">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      </span>
+      <h3 class="font-display font-bold text-lg">Eyes that follow you</h3>
+      <p class="text-sm text-white/60 mt-1.5 leading-relaxed">Nova's pupils track your cursor in real time. Her head tilts too — she's very curious about you.</p>
+    </div>
+    <div class="card-hover glass rounded-3xl p-6">
+      <span class="w-12 h-12 rounded-2xl grid place-items-center bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/30 mb-4">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V5.5a1.5 1.5 0 0 1 3 0v5m0-2a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 0 1 3 0v4c0 3.5-2.5 6.5-6 6.5-2.5 0-3.5-1-5-3l-2.5-3.5c-.8-1.1-.2-2.7 1.1-3 .7-.2 1.4 0 1.9.5L9 14"/></svg>
+      </span>
+      <h3 class="font-display font-bold text-lg">Boop-reactive</h3>
+      <p class="text-sm text-white/60 mt-1.5 leading-relaxed">Click Nova to launch her into a squash-and-stretch jump with star confetti and a happy squeak.</p>
+    </div>
+    <div class="card-hover glass rounded-3xl p-6">
+      <span class="w-12 h-12 rounded-2xl grid place-items-center bg-gradient-to-br from-amber-300 to-orange-500 shadow-lg shadow-amber-500/30 mb-4">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18c-1.5 0-2-1-1.3-2.2.7-1.3.2-2.8-1.2-2.8H7a4 4 0 0 1-4-4c0-4 4.5-9 9-9z"/><circle cx="7.5" cy="10.5" r="1" fill="white"/><circle cx="10.5" cy="7.5" r="1" fill="white"/></svg>
+      </span>
+      <h3 class="font-display font-bold text-lg">5 suit colors</h3>
+      <p class="text-sm text-white/60 mt-1.5 leading-relaxed">Bubblegum, Mint, Sky, Sunny and Grape. Recolor her entire SVG suit instantly with CSS variables.</p>
+    </div>
+    <div class="card-hover glass rounded-3xl p-6">
+      <span class="w-12 h-12 rounded-2xl grid place-items-center bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-500/30 mb-4">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </span>
+      <h3 class="font-display font-bold text-lg">Buttery motion</h3>
+      <p class="text-sm text-white/60 mt-1.5 leading-relaxed">Idle breathing, blinking, waving and antenna glow run on infinite CSS keyframes — zero lag.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PLAY LAB -->
+<section id="lab" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-14">
+  <div class="glass-strong rounded-[2rem] p-6 sm:p-10 overflow-hidden relative">
+    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-pink-500/20 blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-cyan-400/15 blur-3xl pointer-events-none"></div>
+
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 relative">
+      <div>
+        <span class="inline-block text-xs font-bold uppercase tracking-[0.22em] text-amber-300 bg-amber-300/10 border border-amber-200/20 px-4 py-1.5 rounded-full">Interactive play lab</span>
+        <h2 class="font-display font-extrabold text-4xl sm:text-5xl mt-3 tracking-tight">Make Nova <span class="bg-gradient-to-r from-cyan-300 to-pink-400 bg-clip-text text-transparent">do tricks</span></h2>
+        <p class="text-white/60 mt-2 max-w-xl">Every button below drives the live robot above with GSAP timelines. Try Dance Party — it's her favorite.</p>
+      </div>
+      <div class="glass rounded-2xl px-5 py-3 flex items-center gap-4">
+        <div class="text-right">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-white/50">Status</div>
+          <div id="status-text" class="font-display font-bold text-emerald-300">Wide awake</div>
+        </div>
+        <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-4 mt-8 relative">
+      <!-- tricks -->
+      <div class="glass rounded-3xl p-6">
+        <h3 class="font-display font-bold text-lg flex items-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F472B6" stroke-width="2.4" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Tricks
+        </h3>
+        <div class="grid grid-cols-2 gap-2.5 mt-4">
+          <button onclick="doWave()" class="font-bold text-sm bg-white/10 hover:bg-pink-500 border border-white/15 hover:border-pink-400 rounded-xl py-3 transition-all hover:scale-105 active:scale-95">Wave</button>
+          <button onclick="doJump()" class="font-bold text-sm bg-white/10 hover:bg-pink-500 border border-white/15 hover:border-pink-400 rounded-xl py-3 transition-all hover:scale-105 active:scale-95">Big Jump</button>
+          <button onclick="doSpin()" class="font-bold text-sm bg-white/10 hover:bg-cyan-500 border border-white/15 hover:border-cyan-300 rounded-xl py-3 transition-all hover:scale-105 active:scale-95">Spin</button>
+          <button onclick="doDance()" class="font-bold text-sm bg-gradient-to-r from-pink-500 to-orange-400 border border-transparent rounded-xl py-3 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-pink-500/30">Dance Party</button>
+          <button onclick="toggleSleep()" id="sleep-btn" class="col-span-2 font-bold text-sm bg-indigo-500/30 hover:bg-indigo-500 border border-indigo-300/30 rounded-xl py-3 transition-all hover:scale-[1.02] active:scale-95">Put Nova to sleep</button>
+        </div>
+        <label class="block mt-5 text-xs font-bold uppercase tracking-widest text-white/50">Bounce energy <span id="energy-val" class="text-pink-300">100%</span></label>
+        <input id="energy" type="range" min="40" max="200" value="100" class="w-full mt-2">
+      </div>
+
+      <!-- moods -->
+      <div class="glass rounded-3xl p-6">
+        <h3 class="font-display font-bold text-lg flex items-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7DD3FC" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          Moods
+        </h3>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button data-mood="happy" class="mood-btn active font-bold text-sm border border-white/20 bg-white/10 rounded-full px-4 py-2 transition-all hover:scale-105">Happy</button>
+          <button data-mood="excited" class="mood-btn font-bold text-sm border border-white/20 bg-white/10 rounded-full px-4 py-2 transition-all hover:scale-105">Excited</button>
+          <button data-mood="love" class="mood-btn font-bold text-sm border border-white/20 bg-white/10 rounded-full px-4 py-2 transition-all hover:scale-105">In love</button>
+          <button data-mood="sleepy" class="mood-btn font-bold text-sm border border-white/20 bg-white/10 rounded-full px-4 py-2 transition-all hover:scale-105">Sleepy</button>
+          <button data-mood="dizzy" class="mood-btn font-bold text-sm border border-white/20 bg-white/10 rounded-full px-4 py-2 transition-all hover:scale-105">Dizzy</button>
+        </div>
+        <div class="mt-5 rounded-2xl bg-black/30 border border-white/10 p-4">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-1">Nova says</div>
+          <div id="mood-preview" class="font-display font-bold text-lg text-amber-200">"I run on hugs and starlight!"</div>
+        </div>
+        <button onclick="sayHello(false)" class="mt-4 w-full font-bold text-sm bg-white text-[#0B102E] rounded-xl py-3 hover:bg-pink-200 transition-all hover:scale-[1.02] active:scale-95">Random babble</button>
+      </div>
+
+      <!-- log -->
+      <div class="glass rounded-3xl p-6 flex flex-col">
+        <h3 class="font-display font-bold text-lg flex items-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2.2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Adventure log
+        </h3>
+        <ul id="log" class="mt-4 space-y-2 text-sm flex-1 max-h-56 overflow-y-auto pr-1">
+          <li class="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white/70">Nova booted up and stretched her antenna…</li>
+        </ul>
+        <button onclick="resetStats()" class="mt-4 text-xs font-bold uppercase tracking-widest text-white/40 hover:text-white transition-colors">Reset stats</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STRIP -->
+<section class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-14">
+  <div class="grid md:grid-cols-3 gap-4">
+    <div class="rounded-3xl p-[1.5px] bg-gradient-to-br from-pink-400 to-transparent">
+      <div class="rounded-3xl bg-[#0D1338]/90 p-6 h-full"><div class="font-display font-extrabold text-4xl">100%</div><p class="text-sm text-white/60 mt-1"><span class="text-white font-bold">hand-drawn SVG.</span> Every cloud, star, tree and bolt is inline vector — infinitely crisp.</p></div>
+    </div>
+    <div class="rounded-3xl p-[1.5px] bg-gradient-to-br from-cyan-300 to-transparent">
+      <div class="rounded-3xl bg-[#0D1338]/90 p-6 h-full"><div class="font-display font-extrabold text-4xl">60fps</div><p class="text-sm text-white/60 mt-1"><span class="text-white font-bold">idle life.</span> Blinking, breathing, waving and glowing loop forever with keyframes.</p></div>
+    </div>
+    <div class="rounded-3xl p-[1.5px] bg-gradient-to-br from-amber-300 to-transparent">
+      <div class="rounded-3xl bg-[#0D1338]/90 p-6 h-full"><div class="font-display font-extrabold text-4xl">1 file</div><p class="text-sm text-white/60 mt-1"><span class="text-white font-bold">save & open.</span> Everything lives in this single HTML file. Double-click it anywhere.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pb-20">
+  <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-center">Questions from Earthlings</h2>
+  <div class="mt-8 space-y-3" id="faq-list">
+    <details class="glass rounded-2xl px-5 py-4 group open:bg-white/10 transition-colors">
+      <summary class="font-bold cursor-pointer list-none flex justify-between items-center">How do Nova's eyes follow me? <span class="text-pink-300 text-xl leading-none group-open:rotate-45 transition-transform">+</span></summary>
+      <p class="text-sm text-white/60 mt-2 leading-relaxed">JavaScript measures your cursor angle from Nova's face and slides her pupils with a clamped offset. Her whole head tilts with GSAP for extra curiosity.</p>
+    </details>
+    <details class="glass rounded-2xl px-5 py-4 group open:bg-white/10 transition-colors">
+      <summary class="font-bold cursor-pointer list-none flex justify-between items-center">What happens when I click her? <span class="text-pink-300 text-xl leading-none group-open:rotate-45 transition-transform">+</span></summary>
+      <p class="text-sm text-white/60 mt-2 leading-relaxed">A squash-and-stretch jump: she squishes down, springs sky-high, bursts star confetti, giggles a synth boop and her happiness meter climbs.</p>
+    </details>
+    <details class="glass rounded-2xl px-5 py-4 group open:bg-white/10 transition-colors">
+      <summary class="font-bold cursor-pointer list-none flex justify-between items-center">Is the art really all code? <span class="text-pink-300 text-xl leading-none group-open:rotate-45 transition-transform">+</span></summary>
+      <p class="text-sm text-white/60 mt-2 leading-relaxed">Yes! Nova, the Saturn planet, trees, clouds and sparkles are layered inline SVGs styled with CSS variables — so recoloring her suit repaints every part instantly.</p>
+    </details>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="relative z-10 border-t border-white/10 bg-black/30 backdrop-blur">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <span class="w-9 h-9 rounded-xl grid place-items-center bg-gradient-to-br from-pink-500 to-indigo-500">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect x="6" y="9" width="20" height="16" rx="7" fill="white"/><circle cx="13" cy="16.5" r="2.6" fill="#0B102E"/><circle cx="19" cy="16.5" r="2.6" fill="#0B102E"/><circle cx="16" cy="3.5" r="2.2" fill="#FFD93D"/></svg>
+      </span>
+      <div class="text-sm"><span class="font-display font-bold">Nova Buddy</span> <span class="text-white/40">— drawn, animated & loved in one HTML file.</span></div>
+    </div>
+    <button onclick="sayHello(true); document.getElementById('top').scrollIntoView({behavior:'smooth'})" class="text-sm font-bold bg-white/10 hover:bg-white/20 border border-white/15 px-5 py-2.5 rounded-xl transition-all hover:scale-105">Back to Nova ↑</button>
+  </div>
+</footer>
+
+<!-- toast -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] opacity-0 translate-y-4 transition-all duration-300 pointer-events-none">
+  <div class="glass-strong rounded-full px-5 py-2.5 text-sm font-bold shadow-xl flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-pink-400 animate-pulse"></span><span id="toast-text">Hello!</span>
+  </div>
+</div>
+
+<script>
+/* ============ DATA ============ */
+const PHRASES = [
+  "Hi hi! I'm Nova!",
+  "Beep boop — I like you!",
+  "I run on hugs and starlight!",
+  "Did you see my antenna glow?",
+  "Wanna dance among the stars?",
+  "You have kind eyes, human.",
+  "I dreamed in rainbows last night!",
+  "Boop me again! Again!",
+  "My circuits feel all fizzy!",
+  "Let's explore the galaxy today!"
+];
+const MOOD_LINES = {
+  happy: "I run on hugs and starlight!",
+  excited: "WOW WOW WOW! Let's GO GO GO!",
+  love: "My heart-chip goes doki-doki!",
+  sleepy: "Yaaawn... just five more light-years...",
+  dizzy: "Whoa... the stars are spinning..."
+};
+const THEMES = {
+  bubblegum: { body:"#FF7BAC", dark:"#E85D8E", belly:"#FFF1F5", cheek:"#FF5C8A", glow:"#FFD93D", label:"Bubblegum" },
+  mint:      { body:"#5ED9A7", dark:"#2FA87E", belly:"#EBFFF5", cheek:"#0EA47A", glow:"#FFE55C", label:"Mint" },
+  sky:       { body:"#5EB3F5", dark:"#2F7FD1", belly:"#EBF6FF", cheek:"#2F7FD1", glow:"#FFE55C", label:"Sky" },
+  sunny:     { body:"#FFC44D", dark:"#E8930C", belly:"#FFF7E2", cheek:"#E86A5D", glow:"#FF6B9D", label:"Sunny" },
+  grape:     { body:"#A78BFA", dark:"#7C3AED", belly:"#F1E9FF", cheek:"#7C3AED", glow:"#7DD3FC", label:"Grape" }
+};
+const MARQUEE = ["blinking","breathing","waving","eye-tracking","boopable","svg-only","gsap-powered","single-file"];
+let boops = 0, waves = 0, happy = 62, soundOn = true, sleeping = false, busy = false, bubbleTimer = null, phraseIdx = 0;
+
+/* ============ HELPERS ============ */
+const $ = id => document.getElementById(id);
+function toast(msg){
+  $("toast-text").textContent = msg;
+  const t = $("toast");
+  t.style.opacity = "1"; t.style.transform = "translate(-50%, 0)";
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>{ t.style.opacity="0"; t.style.transform="translate(-50%, 1rem)"; }, 2200);
+}
+function addLog(text){
+  const li = document.createElement("li");
+  li.className = "bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white/70";
+  li.textContent = text;
+  const log = $("log");
+  log.prepend(li);
+  while(log.children.length > 7) log.removeChild(log.lastChild);
+}
+function bumpHappy(n){
+  happy = Math.max(5, Math.min(100, happy + n));
+  $("happy-bar").style.width = happy + "%";
+  $("happy-num").textContent = happy + "%";
+}
+function boopSound(freq=520, dur=0.14, type="sine", slide=220){
+  if(!soundOn) return;
+  try{
+    const ctx = boopSound.ctx || (boopSound.ctx = new (window.AudioContext||window.webkitAudioContext)());
+    if(ctx.state === "suspended") ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(Math.max(60,freq+slide), ctx.currentTime + dur);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur + 0.02);
+  }catch(e){}
+}
+
+/* ============ STARS + MARQUEE + GLOW ============ */
+(function stars(){
+  const f = $("star-field");
+  for(let i=0;i<90;i++){
+    const s = document.createElement("div");
+    s.className = "star";
+    const sz = Math.random()*2.6+1;
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;--tw:${(Math.random()*3+1.5).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s;${Math.random()>.85?'background:#FFD93D;box-shadow:0 0 8px #FFD93D;':''}${Math.random()<.15?'background:#7DD3FC;box-shadow:0 0 8px #7DD3FC;':''}`;
+    f.appendChild(s);
+  }
+})();
+(function marquee(){
+  const html = MARQUEE.map(m=>`<span class="flex items-center gap-8"><span class="w-1.5 h-1.5 rounded-full bg-pink-400 inline-block"></span>${m}</span>`).join("");
+  $("marquee-a").innerHTML = html; $("marquee-b").innerHTML = html;
+})();
+window.addEventListener("mousemove", e=>{
+  const g = $("cursor-glow");
+  g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px";
+});
+
+/* ============ EYE TRACKING + HEAD TILT ============ */
+const pupils = Array.from(document.querySelectorAll(".pupil"));
+let targetX = 0, targetY = 0, curX = 0, curY = 0, tiltX = 0, tiltY = 0, tTiltX = 0, tTiltY = 0;
+window.addEventListener("mousemove", e=>{
+  const svg = $("nova-svg");
+  const r = $("eyes-anchor").getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const dx = e.clientX - cx, dy = e.clientY - cy;
+  const dist = Math.hypot(dx,dy) || 1;
+  const max = 9;
+  targetX = (dx/dist) * Math.min(max, dist/28);
+  targetY = (dy/dist) * Math.min(max, dist/30);
+  const sr = svg.getBoundingClientRect();
+  const nx = (e.clientX - (sr.left+sr.width/2))/sr.width;
+  const ny = (e.clientY - (sr.top+sr.height/2))/sr.height;
+  tTiltX = Math.max(-1,Math.min(1,nx)) * 10;
+  tTiltY = Math.max(-1,Math.min(1,ny)) * 7;
+});
+window.addEventListener("touchmove", e=>{
+  const t = e.touches[0]; if(!t) return;
+  const r = $("eyes-anchor").getBoundingClientRect();
+  targetX = Math.max(-9, Math.min(9, (t.clientX-(r.left+r.width/2))/18));
+  targetY = Math.max(-9, Math.min(9, (t.clientY-(r.top+r.height/2))/18));
+}, {passive:true});
+(function loop(){
+  curX += (targetX-curX)*0.16; curY += (targetY-curY)*0.16;
+  tiltX += (tTiltX-tiltX)*0.07; tiltY += (tTiltY-tiltY)*0.07;
+  pupils.forEach(p=>{
+    const ox = +p.dataset.cx, oy = +p.dataset.cy;
+    p.setAttribute("transform", `translate(${curX.toFixed(2)},${curY.toFixed(2)})`);
+    p.querySelectorAll("circle").forEach((c,i)=>{
+      const baseX = [ox, ox+4.5, ox-4][i] ?? ox;
+      const baseY = [oy, oy-4.5, oy+4][i] ?? oy;
+      c.setAttribute("cx", baseX); c.setAttribute("cy", baseY);
+    });
+  });
+  const head = $("nova-tilt");
+  if(head && !sleeping) head.setAttribute("transform", `rotate(${tiltX.toFixed(2)} 210 200) translate(${(tiltX*0.6).toFixed(2)},${(tiltY*0.6).toFixed(2)})`);
+  requestAnimationFrame(loop);
+})();
+
+/* ============ SPEECH BUBBLE ============ */
+function showBubble(text){
+  const b = $("speech-bubble"), t = $("bubble-text");
+  clearTimeout(bubbleTimer);
+  b.style.opacity = "1"; b.style.transform = "translate(-50%, 0) scale(1)";
+  t.textContent = "";
+  t.classList.add("typing-caret");
+  let i = 0;
+  const iv = setInterval(()=>{
+    t.textContent = text.slice(0, ++i);
+    if(i >= text.length){ clearInterval(iv); t.classList.remove("typing-caret"); }
+  }, 28);
+  bubbleTimer = setTimeout(()=>{ b.style.opacity="0"; b.style.transform="translate(-50%, 12px) scale(.75)"; }, 3400);
+}
+function sayHello(fromButton){
+  if(sleeping){ showBubble("Shhh... Nova is napping..."); boopSound(300,0.2,"sine",-80); return; }
+  phraseIdx = (phraseIdx + 1 + Math.floor(Math.random()*(PHRASES.length-1))) % PHRASES.length;
+  const line = PHRASES[phraseIdx];
+  showBubble(line);
+  doWave(true);
+  boopSound(620,0.16,"triangle",260);
+  setTimeout(()=>boopSound(880,0.14,"triangle",180), 130);
+  bumpHappy(4);
+  addLog("You said hello — Nova waved: \"" + line + "\"");
+  if(fromButton) toast("Nova says hi back!");
+}
+
+/* ============ ACTIONS (GSAP) ============ */
+function burst(xPct=50, yPct=55, n=16){
+  const layer = $("burst-layer");
+  const colors = ["#FFD93D","#FF6B9D","#7DD3FC","#A78BFA","#6EE7B7","#FFFFFF"];
+  for(let i=0;i<n;i++){
+    const d = document.createElement("div");
+    const s = 6+Math.random()*9;
+    const star = Math.random() > .5;
+    d.style.cssText = `position:absolute;left:${xPct}%;top:${yPct}%;width:${s}px;height:${s}px;background:${colors[i%colors.length]};${star?'clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);':'border-radius:9999px;'}`;
+    layer.appendChild(d);
+    const ang = (Math.PI*2*i)/n + Math.random()*.5;
+    const dist = 70+Math.random()*90;
+    if(window.gsap){
+      gsap.fromTo(d,{x:0,y:0,scale:1,rotation:0,opacity:1},{x:Math.cos(ang)*dist,y:Math.sin(ang)*dist-30,scale:0,rotation:Math.random()*260,opacity:0,duration:.9+Math.random()*.5,ease:"power2.out",onComplete:()=>d.remove()});
+    } else { setTimeout(()=>d.remove(), 800); }
+  }
+}
+function ensureGsap(){ return !!window.gsap; }
+
+function doWave(soft=false){
+  waves++; $("wave-count").textContent = waves;
+  const arm = $("arm-wave");
+  arm.classList.remove("waving-big"); void arm.offsetWidth; arm.classList.add("waving-big");
+  setTimeout(()=>arm.classList.remove("waving-big"), 2600);
+  if(ensureGsap() && !soft){
+    gsap.fromTo("#nova-head",{rotation:0},{rotation:5,duration:.12,yoyo:true,repeat:3,transformOrigin:"50% 80%",ease:"sine.inOut"});
+  }
+  if(!soft){ bumpHappy(2); addLog("Nova did a happy wave."); boopSound(700,0.12,"sine",150); }
+}
+function doJump(){
+  if(busy || sleeping) { if(sleeping) toast("Nova is sleeping — wake her up first"); return; }
+  busy = true; boops++; $("boop-count").textContent = boops; bumpHappy(6);
+  boopSound(440,0.18,"square",340);
+  burst(50,60,18);
+  addLog("BOOP! Nova jumped to the stars.");
+  toast("Boop! +6 happiness");
+  if(!ensureGsap()){ busy=false; return; }
+  const tl = gsap.timeline({onComplete:()=>{busy=false; gsap.set(["#nova-squash","#nova-bob"],{clearProps:"all"});}});
+  tl.to("#nova-squash",{scaleY:.72,scaleX:1.22,duration:.16,transformOrigin:"50% 100%",ease:"power2.in"})
+    .to("#nova-squash",{scaleY:1.12,scaleX:.92,duration:.14,ease:"power2.out"})
+    .to("#nova-bob",{y:-110,duration:.38,ease:"power2.out"},"<")
+    .to("#nova-tilt",{rotation:8,duration:.2},"<")
+    .to("#mouth",{attr:{d:"M 188 174 Q 210 192 232 174 M 196 186 Q 210 206 224 186"},duration:.1}, "<")
+    .to("#nova-bob",{y:0,duration:.5,ease:"bounce.out"})
+    .to("#nova-squash",{scaleY:.86,scaleX:1.1,duration:.1}, "<")
+    .to("#nova-squash",{scaleY:1,scaleX:1,duration:.4,ease:"elastic.out(1,.4)"})
+    .to("#nova-tilt",{rotation:0,duration:.4},"<")
+    .to("#mouth",{attr:{d:"M 186 176 Q 210 196 234 176"},duration:.2}, "<");
+  gsap.fromTo("#wave-hand",{scale:1},{scale:1.25,duration:.15,yoyo:true,repeat:3,transformOrigin:"50% 50%"});
+}
+function doSpin(){
+  if(busy || sleeping) return;
+  busy = true; bumpHappy(3); waves++; $("wave-count").textContent = waves;
+  boopSound(500,0.3,"sawtooth",500);
+  burst(50,50,12);
+  addLog("Nova did a 360° spin. Show-off.");
+  if(!ensureGsap()){busy=false;return;}
+  gsap.timeline({onComplete:()=>{busy=false; gsap.set("#nova-tilt",{clearProps:"transform"});}})
+    .to("#nova-bob",{y:-50,duration:.25,ease:"power2.out"})
+    .to("#nova-tilt",{rotation:"+=360",duration:.7,ease:"power2.inOut"},"<")
+    .to("#nova-bob",{y:0,duration:.5,ease:"bounce.out"});
+}
+function doDance(){
+  if(busy || sleeping) return;
+  busy = true; bumpHappy(8); waves+=2; $("wave-count").textContent = waves;
+  showBubble("Dance break! Wiggle wiggle!");
+  burst(30,60,10); setTimeout(()=>burst(70,55,10),250);
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>boopSound(f,0.12,"triangle",80), i*120));
+  addLog("Dance party! Nova wiggled everything.");
+  if(!ensureGsap()){busy=false;return;}
+  gsap.timeline({onComplete:()=>{busy=false; gsap.set(["#nova-tilt","#nova-bob","#nova-head"],{clearProps:"transform"});}})
+    .to("#nova-tilt",{rotation:-10,x:-14,duration:.16,ease:"sine.inOut"})
+    .to("#nova-tilt",{rotation:10,x:14,duration:.16})
+    .to("#nova-tilt",{rotation:-10,x:-14,duration:.16})
+    .to("#nova-tilt",{rotation:10,x:14,duration:.16})
+    .to("#nova-bob",{y:-60,duration:.2,ease:"power2.out"},"<")
+    .to("#nova-head",{rotation:-8,duration:.16},"<")
+    .to("#nova-tilt",{rotation:0,x:0,duration:.25})
+    .to("#nova-bob",{y:0,duration:.45,ease:"bounce.out"},"<");
+}
+function toggleSleep(){
+  sleeping = !sleeping;
+  const btn = $("sleep-btn"), zzz = $("zzz-layer");
+  if(sleeping){
+    btn.textContent = "Wake Nova up";
+    $("status-text").textContent = "Napping..."; $("status-text").className = "font-display font-bold text-indigo-300";
+    $("mood-label").textContent = "sleepy";
+    zzz.classList.remove("hidden");
+    showBubble("Goodnight... zzz...");
+    boopSound(320,0.4,"sine",-160);
+    if(ensureGsap()){
+      gsap.to("#nova-bob",{y:14,duration:1.2,ease:"sine.out"});
+      gsap.to(".eye-blink",{scaleY:.08,duration:.4});
+    }
+    document.documentElement.style.setProperty("--bounce-dur","4.5s");
+    addLog("Nova curled up for a nap.");
+  } else {
+    btn.textContent = "Put Nova to sleep";
+    $("status-text").textContent = "Wide awake"; $("status-text").className = "font-display font-bold text-emerald-300";
+    $("mood-label").textContent = "happy";
+    zzz.classList.add("hidden");
+    showBubble("I'm up! Did I miss anything?!");
+    boopSound(660,0.15,"triangle",220);
+    if(ensureGsap()){ gsap.to("#nova-bob",{y:0,duration:.6,ease:"bounce.out"}); gsap.to(".eye-blink",{scaleY:1,duration:.3}); }
+    document.documentElement.style.setProperty("--bounce-dur",(document.getElementById("energy").value/100*2.6)+"s");
+    doJump();
+  }
+}
+
+/* click on robot = boop */
+$("scene").addEventListener("click", doJump);
+
+/* ============ THEMES ============ */
+document.querySelectorAll(".swatch").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".swatch").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const t = THEMES[btn.dataset.theme];
+    const root = document.documentElement.style;
+    root.setProperty("--bot-body", t.body);
+    root.setProperty("--bot-dark", t.dark);
+    root.setProperty("--bot-belly", t.belly);
+    root.setProperty("--bot-cheek", t.cheek);
+    root.setProperty("--bot-glow", t.glow);
+    $("theme-name").textContent = t.label;
+    burst(50,50,14);
+    boopSound(760,0.12,"triangle",120);
+    bumpHappy(3);
+    showBubble(`Ooh, ${t.label} looks good on me!`);
+    addLog(`Nova changed into her ${t.label} suit.`);
+    if(ensureGsap()) gsap.fromTo("#nova-svg",{scale:.96},{scale:1,duration:.5,ease:"elastic.out(1,.5)"});
+  });
+});
+
+/* ============ MOODS ============ */
+const MOUTHS = {
+  happy:  "M 186 176 Q 210 196 234 176",
+  excited:"M 184 172 Q 210 172 236 172 Q 236 200 210 202 Q 184 200 184 172",
+  love:   "M 186 176 Q 210 196 234 176",
+  sleepy: "M 192 182 Q 210 188 228 182",
+  dizzy:  "M 194 180 Q 202 188 210 180 Q 218 172 226 180"
+};
+document.querySelectorAll(".mood-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".mood-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const m = btn.dataset.mood;
+    $("mood-label").textContent = m;
+    $("mood-preview").textContent = `"${MOOD_LINES[m]}"`;
+    $("mouth").setAttribute("d", MOUTHS[m]);
+    $("tongue").setAttribute("opacity", (m==="excited"||m==="love") ? "1" : "0");
+    showBubble(MOOD_LINES[m]);
+    boopSound(m==="dizzy"?240:640, 0.16, "triangle", m==="excited"?300:120);
+    bumpHappy(m==="sleepy"?-3:3);
+    addLog(`Mood set to ${m}.`);
+    if(ensureGsap()){
+      if(m==="excited") doDance();
+      else if(m==="dizzy") gsap.fromTo("#nova-head",{rotation:-10},{rotation:10,duration:.14,yoyo:true,repeat:7,transformOrigin:"50% 60%"});
+      else if(m==="love"){ burst(50,40,16); gsap.fromTo("#nova-svg",{scale:1},{scale:1.05,duration:.18,yoyo:true,repeat:1}); }
+      else gsap.fromTo("#nova-head",{y:0},{y:4,duration:.25,yoyo:true,repeat:1});
+    }
+    if(m==="sleepy" && !sleeping) toggleSleep();
+    if(m!=="sleepy" && sleeping) toggleSleep();
+  });
+});
+
+/* ============ ENERGY ============ */
+$("energy").addEventListener("input", e=>{
+  const v = +e.target.value;
+  $("energy-val").textContent = v + "%";
+  document.documentElement.style.setProperty("--bounce-dur", (2.6 * 100 / v).toFixed(2) + "s");
+});
+
+/* ============ SOUND TOGGLE ============ */
+$("sound-toggle").addEventListener("click", ()=>{
+  soundOn = !soundOn;
+  $("sound-icon-on").classList.toggle("hidden", !soundOn);
+  $("sound-icon-off").classList.toggle("hidden", soundOn);
+  toast(soundOn ? "Sound on — boops enabled" : "Sound off — silent floating");
+});
+
+/* ============ MISC ============ */
+function resetStats(){
+  boops=0; waves=0; happy=62;
+  $("boop-count").textContent="0"; $("wave-count").textContent="0";
+  bumpHappy(0); addLog("Stats reset. Fresh start!");
+  toast("Stats reset");
+}
+
+/* intro */
+window.addEventListener("load", ()=>{
+  if(ensureGsap()){
+    gsap.from("#nova-svg",{y:60,opacity:0,scale:.9,duration:1,ease:"back.out(1.4)"});
+    gsap.from("header h1, header p, header button",{y:26,opacity:0,duration:.8,stagger:.08,ease:"power3.out",delay:.15,clearProps:"all"});
+  }
+  setTimeout(()=>showBubble("Hi hi! I'm Nova! Click me!"), 900);
+});
+</script>
+</body>
+</html>
